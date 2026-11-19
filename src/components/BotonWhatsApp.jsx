@@ -8,10 +8,24 @@ export default function BotonWhatsApp({ onIrAlCotizador }) {
   const [mostrarAtajoCotizador, setMostrarAtajoCotizador] = useState(false);
 
   useEffect(() => {
+    const cotizadorEl = document.getElementById('cotizador');
+
+    if (cotizadorEl && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          setMostrarAtajoCotizador(
+            !entry.isIntersecting && entry.boundingClientRect.bottom < 0
+          );
+        },
+        { threshold: 0 }
+      );
+      observer.observe(cotizadorEl);
+      return () => observer.disconnect();
+    }
+
     const handleScroll = () => {
       setMostrarAtajoCotizador(window.scrollY > 620);
     };
-
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);

@@ -29,6 +29,7 @@ export const MENSAJES_WHATSAPP = {
 export const LIMITES_FORMULARIO = {
   marcaMaxLength: 50,
   modeloMaxLength: 60,
+  versionMaxLength: 40,
   localidadMaxLength: 60,
   anioMinimo: 1950
 };

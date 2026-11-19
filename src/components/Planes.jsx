@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { Car, Bike, CheckCircle2, Sparkles } from 'lucide-react';
 import { COBERTURAS_POR_RAMO } from '../data/coberturas';
 import Reveal from './ui/Reveal';
@@ -34,15 +34,44 @@ function NivelCobertura({ nivel = 1, dark = false }) {
   );
 }
 
-function handleSpotlightMove(e) {
-  const rect = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
-  e.currentTarget.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
-}
-
 function PlanCard({ plan, ramo, onSeleccionarPlan }) {
   const isDestacado = Boolean(plan.destacado);
   const isObligatorio = plan.badge.includes('Obligatorio');
+  const rectRef = useRef(null);
+  const rafRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const handleMouseEnter = (e) => {
+    rectRef.current = e.currentTarget.getBoundingClientRect();
+  };
+
+  const handleMouseLeave = () => {
+    rectRef.current = null;
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  };
+
+  const handleMouseMove = (e) => {
+    const target = e.currentTarget;
+    const rect = rectRef.current || target.getBoundingClientRect();
+    rectRef.current = rect;
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      target.style.setProperty('--spot-x', `${x}px`);
+      target.style.setProperty('--spot-y', `${y}px`);
+      rafRef.current = null;
+    });
+  };
 
   const contenido = (
     <>
@@ -147,7 +176,9 @@ function PlanCard({ plan, ramo, onSeleccionarPlan }) {
   if (isDestacado) {
     return (
       <div
-        onMouseMove={handleSpotlightMove}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        onMouseMove={handleMouseMove}
         className="group order-first md:order-none relative rounded-[25px] p-[1.5px] bg-gradient-to-b from-[#6DA6C9] via-[#6DA6C9]/40 to-[#21699B]/70 shadow-[0_24px_54px_-16px_rgba(15,23,42,0.45)] hover:-translate-y-1.5 transition-all duration-300 flex"
       >
         <div className="absolute -top-3.5 right-5 z-20 bg-gradient-to-r from-[#6DA6C9] to-[#87BBD9] text-[#0F172A] text-[10px] font-extrabold tracking-wider px-3 py-1 rounded-full uppercase shadow-md inline-flex items-center gap-1">
@@ -164,7 +195,9 @@ function PlanCard({ plan, ramo, onSeleccionarPlan }) {
 
   return (
     <div
-      onMouseMove={handleSpotlightMove}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      onMouseMove={handleMouseMove}
       className="group relative overflow-hidden bg-white rounded-3xl p-6 sm:p-7 border border-stone-200/90 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.08)] hover:-translate-y-1 hover:border-[#6DA6C9]/75 hover:shadow-[0_18px_38px_-14px_rgba(15,23,42,0.12)] transition-all duration-300 flex flex-col justify-between"
     >
       {contenido}
@@ -223,6 +256,10 @@ export default function Planes({ ramo, onRamoChange, onSeleccionarPlan }) {
             />
           ))}
         </div>
+
+        <p className="mt-6 text-[11px] text-slate-600 text-center leading-relaxed max-w-2xl mx-auto">
+          Las coberturas, alcances de asistencia/grúa y emisión están sujetos a la antigüedad y uso del vehículo, inspección previa y condiciones particulares de cada aseguradora.
+        </p>
       </Reveal>
     </section>
   );

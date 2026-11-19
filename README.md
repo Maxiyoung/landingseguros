@@ -11,7 +11,7 @@ Sitio publicado: <https://somosmasseguross.vercel.app/>
 - **React 19** + **Vite 8**
 - **Tailwind CSS 4** (`@tailwindcss/vite`)
 - **Lucide React** para iconografía
-- **Tipografías self-hosted** (`@fontsource-variable/fraunces` y `@fontsource-variable/plus-jakarta-sans`) sin peticiones externas en runtime
+- **Tipografías self-hosted** (`@fontsource/fraunces` estático Latin y `@fontsource-variable/plus-jakarta-sans`) sin peticiones externas en runtime
 
 ---
 

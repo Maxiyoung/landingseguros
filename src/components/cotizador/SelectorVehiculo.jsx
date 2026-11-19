@@ -12,6 +12,7 @@ export default function SelectorVehiculo({
   placeholderMarca,
   placeholderOtraMarca,
   placeholderModeloDirecto,
+  placeholderVersion,
   errors = {}
 }) {
   const idPrefix = useId();
@@ -34,6 +35,13 @@ export default function SelectorVehiculo({
   const modeloId = `${idPrefix}-modelo`;
   const modeloLabelId = `${idPrefix}-modelo-label`;
   const otroModeloId = `${idPrefix}-otro-modelo`;
+  const versionId = `${idPrefix}-version`;
+
+  const modeloSeleccionado = Boolean(
+    datos.marca === 'OTRA'
+      ? datos.otroModelo.trim()
+      : datos.modelo && (datos.modelo !== 'OTRO' || datos.otroModelo.trim())
+  );
 
   return (
     <>
@@ -62,7 +70,8 @@ export default function SelectorVehiculo({
               marca: val,
               otraMarca: val === 'OTRA' ? datos.otraMarca : '',
               modelo: '',
-              otroModelo: ''
+              otroModelo: '',
+              version: ''
             });
             if (val === 'OTRA') {
               setTimeout(() => otraMarcaInputRef.current?.focus(), 60);
@@ -164,6 +173,26 @@ export default function SelectorVehiculo({
           </div>
         )}
       </div>
+
+      {modeloSeleccionado && placeholderVersion && (
+        <div className="animate-field-in">
+          <label
+            htmlFor={versionId}
+            className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5 ml-1"
+          >
+            Versión <span className="font-medium normal-case text-slate-500">(opcional)</span>
+          </label>
+          <input
+            id={versionId}
+            type="text"
+            maxLength={LIMITES_FORMULARIO.versionMaxLength}
+            placeholder={placeholderVersion}
+            value={datos.version || ''}
+            onChange={(e) => onChange({ ...datos, version: e.target.value })}
+            className={getFieldInputClass()}
+          />
+        </div>
+      )}
     </>
   );
 }

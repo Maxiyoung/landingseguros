@@ -1,4 +1,5 @@
 import { LIMITES_FORMULARIO, WHATSAPP_NUMBER } from '../config.js';
+import { CP_POR_LOCALIDAD } from '../data/vehiculos.js';
 
 /**
  * Limpia un texto ingresado por el usuario para evitar saltos de línea,
@@ -50,23 +51,37 @@ export function armarMensajeCotizacion(ramo, formData) {
       ? sanitizarCampoTexto(datosVehiculo.otroModelo, LIMITES_FORMULARIO.modeloMaxLength)
       : sanitizarCampoTexto(datosVehiculo.modelo, LIMITES_FORMULARIO.modeloMaxLength);
 
-  const vehiculoTexto = `${marcaFinal} ${modeloFinal}`.trim() || 'A confirmar';
+  const versionFinal = sanitizarCampoTexto(
+    datosVehiculo.version,
+    LIMITES_FORMULARIO.versionMaxLength
+  );
+
+  const vehiculoTexto =
+    [marcaFinal, modeloFinal, versionFinal].filter(Boolean).join(' ').trim() ||
+    'A confirmar';
   const anioRaw = datosVehiculo.anio ?? formData.anio ?? '';
   const otroAnioRaw = datosVehiculo.otroAnio ?? formData.otroAnio ?? '';
   const anioFinal =
     anioRaw === 'OTRO'
       ? sanitizarCampoTexto(otroAnioRaw, 4)
       : sanitizarCampoTexto(anioRaw, 20);
-  const localidadFinal =
+  const localidadBase =
     (formData.localidad === 'OTRA'
       ? sanitizarCampoTexto(formData.otraLocalidad, LIMITES_FORMULARIO.localidadMaxLength)
       : sanitizarCampoTexto(formData.localidad, LIMITES_FORMULARIO.localidadMaxLength)) ||
     'A confirmar';
+  const cpLocalidad =
+    formData.localidad !== 'OTRA' ? CP_POR_LOCALIDAD[localidadBase] : null;
+  const localidadFinal = cpLocalidad
+    ? `${localidadBase} (CP ${cpLocalidad})`
+    : localidadBase;
   const coberturaRaw =
     typeof formData.cobertura === 'object'
       ? formData.cobertura[ramo]
       : formData.cobertura;
   const coberturaFinal = sanitizarCampoTexto(coberturaRaw, 80);
+  const usoFinal =
+    sanitizarCampoTexto(datosVehiculo.uso, 40) || 'Particular';
 
   const detalleExtra = esMoto
     ? `⚙️ *Cilindrada:* ${formData.cilindrada}\n`
@@ -77,6 +92,7 @@ export function armarMensajeCotizacion(ramo, formData) {
     `${iconoRamo} *${esMoto ? 'Moto' : 'Vehículo'}:* ${vehiculoTexto}\n` +
     `📅 *Año:* ${anioFinal || 'A confirmar'}\n` +
     detalleExtra +
+    `📋 *Uso:* ${usoFinal}\n` +
     `📍 *Localidad:* ${localidadFinal}\n` +
     `🛡️ *Cobertura:* ${coberturaFinal}\n\n` +
     `¿Me podrás pasar opciones? ¡Gracias!`

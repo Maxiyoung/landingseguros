@@ -30,7 +30,7 @@ export const COBERTURAS_POR_RAMO = {
       items: [
         { texto: 'Daños a terceros y Mercosur' },
         { texto: 'Certificado digital en el día' },
-        { texto: 'Auxilio mecánico y grúa' }
+        { texto: 'Asistencia y remolque según condiciones de póliza' }
       ]
     },
     {
@@ -80,7 +80,7 @@ export const COBERTURAS_POR_RAMO = {
       botonTexto: 'Cotizar Básico',
       items: [
         { texto: 'Daños a terceros y acompañante' },
-        { texto: 'Certificado digital en el acto' },
+        { texto: 'Certificado digital en el día' },
         { texto: 'Cobertura nacional y Mercosur' }
       ]
     },

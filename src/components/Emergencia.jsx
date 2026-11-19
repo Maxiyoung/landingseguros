@@ -1,5 +1,5 @@
-import { useId, useState } from 'react';
-import { Wrench, AlertTriangle, PhoneCall, MessageCircle } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Wrench, AlertTriangle, PhoneCall, MessageCircle, Copy, Check } from 'lucide-react';
 import { COMPANIAS } from '../data/companias';
 import { MENSAJES_WHATSAPP } from '../config';
 import { linkWhatsApp } from '../utils/whatsapp';
@@ -28,7 +28,26 @@ const PASOS_SINIESTRO = [
 export default function Emergencia() {
   const idPrefix = useId();
   const [activeTab, setActiveTab] = useState('grua');
+  const [copiadoNombre, setCopiadoNombre] = useState(null);
+  const copyTimerRef = useRef(null);
   const panelId = `${idPrefix}-panel`;
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const handleCopiarTelefono = async (nombre, telefono) => {
+    try {
+      await navigator.clipboard.writeText(telefono);
+      setCopiadoNombre(nombre);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiadoNombre(null), 2000);
+    } catch {
+      // Clipboard no disponible
+    }
+  };
 
   const tabOptions = [
     {
@@ -98,16 +117,36 @@ export default function Emergencia() {
                     </span>
                   </div>
                   {c.grua ? (
-                    <a
-                      href={`tel:${c.grua.replace(/-/g, '')}`}
-                      className="w-full bg-[#21699B] hover:bg-[#19527A] text-white font-bold py-2.5 px-3 rounded-xl text-xs sm:text-sm shadow-xs hover:shadow-md transition-all flex items-center justify-center gap-1.5"
-                    >
-                      <PhoneCall
-                        aria-hidden="true"
-                        className="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-12"
-                      />
-                      <span>{c.grua}</span>
-                    </a>
+                    <div className="w-full space-y-1.5">
+                      <a
+                        href={`tel:${c.grua.replace(/-/g, '')}`}
+                        className="w-full bg-[#21699B] hover:bg-[#19527A] text-white font-bold py-2.5 px-3 rounded-xl text-xs sm:text-sm shadow-xs hover:shadow-md transition-all flex items-center justify-center gap-1.5"
+                      >
+                        <PhoneCall
+                          aria-hidden="true"
+                          className="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-12"
+                        />
+                        <span>{c.grua}</span>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => handleCopiarTelefono(c.nombre, c.grua)}
+                        aria-label={`Copiar teléfono de grúa de ${c.nombre}`}
+                        className="w-full inline-flex items-center justify-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-[#21699B] py-1 rounded-lg transition-colors cursor-pointer"
+                      >
+                        {copiadoNombre === c.nombre ? (
+                          <>
+                            <Check aria-hidden="true" className="w-3 h-3 text-emerald-600" />
+                            <span className="text-emerald-700">¡Número copiado!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy aria-hidden="true" className="w-3 h-3" />
+                            <span>Copiar número</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
                   ) : (
                     <span className="w-full bg-stone-200 text-slate-600 font-semibold py-2.5 px-3 rounded-xl text-xs">
                       Consultá tu póliza

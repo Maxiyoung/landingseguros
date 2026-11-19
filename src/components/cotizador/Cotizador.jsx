@@ -1,5 +1,16 @@
-import { useId, useMemo, useRef, useState } from 'react';
-import { Car, Bike, MessageCircle, FileText, Lock, CheckCircle2, AlertCircle } from 'lucide-react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import {
+  Car,
+  Bike,
+  MessageCircle,
+  FileText,
+  Lock,
+  CheckCircle2,
+  AlertCircle,
+  Copy,
+  Check,
+  ExternalLink as ExternalIcon
+} from 'lucide-react';
 import SelectorVehiculo from './SelectorVehiculo';
 import SearchableSelect from '../ui/SearchableSelect';
 import SegmentedControl from '../ui/SegmentedControl';
@@ -12,7 +23,8 @@ import {
   ANIO_ACTUAL,
   ANIO_MINIMO_LISTA,
   ANIOS_ANTERIORES,
-  LOCALIDADES_CORDOBA
+  LOCALIDADES_CORDOBA,
+  inferirCilindradaMoto
 } from '../../data/vehiculos';
 import { COBERTURAS_POR_RAMO } from '../../data/coberturas';
 import {
@@ -32,14 +44,16 @@ const RAMO_SELECTOR_CONFIG = {
     labelMarca: 'Marca del auto',
     placeholderMarca: 'Seleccioná la marca...',
     placeholderOtraMarca: 'Escribí la marca (Ej: Mitsubishi, Subaru, Volvo...)',
-    placeholderModeloDirecto: 'Escribí el modelo (Ej: Lancer, Forester, XC60...)'
+    placeholderModeloDirecto: 'Escribí el modelo (Ej: Lancer, Forester, XC60...)',
+    placeholderVersion: 'Ej: 1.6 Active, 4x4 SRX, Trendline...'
   },
   moto: {
     catalogoMarcas: MARCAS_MOTOS_AR,
     labelMarca: 'Marca de la moto',
     placeholderMarca: 'Seleccioná la marca...',
-    placeholderOtraMarca: 'Escribí la marca (Ej: Benelli, Royal Enfield, KTM...)',
-    placeholderModeloDirecto: 'Escribí el modelo (Ej: TNT 15, Classic 350, Duke 200...)'
+    placeholderOtraMarca: 'Escribí la marca (Ej: Triumph, Ducati, Beta...)',
+    placeholderModeloDirecto: 'Escribí el modelo (Ej: Speed 400, Scrambler, Zontes...)',
+    placeholderVersion: 'Ej: ABS, Base, Full, Touring...'
   }
 };
 
@@ -51,6 +65,11 @@ const GNC_OPTIONS = [
 const CILINDRADA_OPTIONS = [
   { value: 'Hasta 250cc', label: 'Hasta 250cc' },
   { value: 'Más de 250cc', label: 'Más de 250cc' }
+];
+
+const USO_OPTIONS = [
+  { value: 'Particular', label: 'Particular' },
+  { value: 'Comercial / Apps', label: 'Apps / Trabajo' }
 ];
 
 const PROGRESO_WIDTH_CLASS = {
@@ -80,10 +99,25 @@ export default function Cotizador({
 }) {
   const idPrefix = useId();
   const [errors, setErrors] = useState({});
+  const [envioReciente, setEnvioReciente] = useState(null);
+  const [copiado, setCopiado] = useState(false);
   const anioSelectRef = useRef(null);
   const localidadSelectRef = useRef(null);
   const otraLocalidadInputRef = useRef(null);
   const otroAnioInputRef = useRef(null);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const updateFormData = (next) => {
+    setEnvioReciente(null);
+    setCopiado(false);
+    setFormData(next);
+  };
 
   const anioId = `${idPrefix}-anio`;
   const anioLabelId = `${idPrefix}-anio-label`;
@@ -119,6 +153,8 @@ export default function Cotizador({
   const datosRamo = formData[ramo];
   const anioSeleccionado = datosRamo.anio ?? '';
   const otroAnioValor = datosRamo.otroAnio ?? '';
+  const usoSeleccionado = datosRamo.uso || 'Particular';
+  const versionVal = (datosRamo.version || '').trim();
 
   const marcaVal =
     datosRamo.marca === 'OTRA' ? datosRamo.otraMarca.trim() : datosRamo.marca;
@@ -181,7 +217,22 @@ export default function Cotizador({
     }
 
     setErrors({});
-    abrirWhatsAppEnNuevaPestana(armarMensajeCotizacion(ramo, formData));
+    const mensaje = armarMensajeCotizacion(ramo, formData);
+    setEnvioReciente({ mensaje, url: linkWhatsApp(mensaje) });
+    setCopiado(false);
+    abrirWhatsAppEnNuevaPestana(mensaje);
+  };
+
+  const handleCopiarResumen = async () => {
+    if (!envioReciente?.mensaje) return;
+    try {
+      await navigator.clipboard.writeText(envioReciente.mensaje);
+      setCopiado(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiado(false), 2500);
+    } catch {
+      // Clipboard no disponible en contextos restringidos
+    }
   };
 
   const hasValidationErrors = Object.values(errors).some(Boolean);
@@ -224,6 +275,8 @@ export default function Cotizador({
             value={ramo}
             onChange={(nuevoRamo) => {
               setErrors({});
+              setEnvioReciente(null);
+              setCopiado(false);
               onRamoChange(nuevoRamo);
             }}
             variant="card"
@@ -277,7 +330,19 @@ export default function Cotizador({
                 datos={datosRamo}
                 errors={errors}
                 onChange={(nuevoVehiculo) => {
-                  setFormData({ ...formData, [ramo]: nuevoVehiculo });
+                  const nextFormData = { ...formData, [ramo]: nuevoVehiculo };
+                  if (
+                    ramo === 'moto' &&
+                    nuevoVehiculo.modelo &&
+                    nuevoVehiculo.modelo !== 'OTRO' &&
+                    nuevoVehiculo.modelo !== datosRamo.modelo
+                  ) {
+                    const cilInferida = inferirCilindradaMoto(nuevoVehiculo.modelo);
+                    if (cilInferida) {
+                      nextFormData.cilindrada = cilInferida;
+                    }
+                  }
+                  updateFormData(nextFormData);
                   setErrors((prev) => ({
                     ...prev,
                     marca: false,
@@ -291,6 +356,7 @@ export default function Cotizador({
                 placeholderMarca={selectorConfig.placeholderMarca}
                 placeholderOtraMarca={selectorConfig.placeholderOtraMarca}
                 placeholderModeloDirecto={selectorConfig.placeholderModeloDirecto}
+                placeholderVersion={selectorConfig.placeholderVersion}
               />
             </div>
 
@@ -319,7 +385,7 @@ export default function Cotizador({
                   onChange={(val) => {
                     clearError('anio');
                     clearError('otroAnio');
-                    setFormData({
+                    updateFormData({
                       ...formData,
                       [ramo]: {
                         ...datosRamo,
@@ -358,7 +424,7 @@ export default function Cotizador({
                   onChange={(val) => {
                     clearError('localidad');
                     clearError('otraLocalidad');
-                    setFormData({
+                    updateFormData({
                       ...formData,
                       localidad: val,
                       otraLocalidad: val === 'OTRA' ? formData.otraLocalidad : ''
@@ -384,7 +450,7 @@ export default function Cotizador({
                   value={otroAnioValor}
                   onChange={(e) => {
                     clearError('otroAnio');
-                    setFormData({
+                    updateFormData({
                       ...formData,
                       [ramo]: {
                         ...datosRamo,
@@ -412,7 +478,7 @@ export default function Cotizador({
                   value={formData.otraLocalidad || ''}
                   onChange={(e) => {
                     clearError('otraLocalidad');
-                    setFormData({ ...formData, otraLocalidad: e.target.value });
+                    updateFormData({ ...formData, otraLocalidad: e.target.value });
                   }}
                   className={getFieldInputClass({
                     invalid: Boolean(errors.otraLocalidad),
@@ -422,40 +488,65 @@ export default function Cotizador({
               </div>
             )}
 
-            {ramo === 'auto' ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 py-1 px-1">
-                <span id={`${idPrefix}-gnc-label`} className="text-sm font-semibold text-slate-800">
-                  ¿Tiene GNC?
-                </span>
-                <SegmentedControl
-                  options={GNC_OPTIONS}
-                  value={formData.gnc ? 'si' : 'no'}
-                  onChange={(val) => setFormData({ ...formData, gnc: val === 'si' })}
-                  variant="mini"
-                  mode="radiogroup"
-                  ariaLabelledBy={`${idPrefix}-gnc-label`}
-                  buttonClassName="px-5"
-                />
-              </div>
-            ) : (
-              <div className="flex flex-wrap items-center justify-between gap-2 py-1 px-1">
+            <div className="space-y-1.5 py-0.5">
+              {ramo === 'auto' ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 py-0.5 px-1">
+                  <span id={`${idPrefix}-gnc-label`} className="text-sm font-semibold text-slate-800">
+                    ¿Tiene GNC?
+                  </span>
+                  <SegmentedControl
+                    options={GNC_OPTIONS}
+                    value={formData.gnc ? 'si' : 'no'}
+                    onChange={(val) => updateFormData({ ...formData, gnc: val === 'si' })}
+                    variant="mini"
+                    mode="radiogroup"
+                    ariaLabelledBy={`${idPrefix}-gnc-label`}
+                    buttonClassName="px-5"
+                  />
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-2 py-0.5 px-1">
+                  <span
+                    id={`${idPrefix}-cil-label`}
+                    className="text-sm font-semibold text-slate-800 shrink-0"
+                  >
+                    Cilindrada
+                  </span>
+                  <SegmentedControl
+                    options={CILINDRADA_OPTIONS}
+                    value={formData.cilindrada}
+                    onChange={(val) => updateFormData({ ...formData, cilindrada: val })}
+                    variant="mini"
+                    mode="radiogroup"
+                    ariaLabelledBy={`${idPrefix}-cil-label`}
+                    buttonClassName="px-2.5 sm:px-3.5 text-[11px] sm:text-xs"
+                  />
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-2 py-0.5 px-1">
                 <span
-                  id={`${idPrefix}-cil-label`}
+                  id={`${idPrefix}-uso-label`}
                   className="text-sm font-semibold text-slate-800 shrink-0"
                 >
-                  Cilindrada
+                  Uso
                 </span>
                 <SegmentedControl
-                  options={CILINDRADA_OPTIONS}
-                  value={formData.cilindrada}
-                  onChange={(val) => setFormData({ ...formData, cilindrada: val })}
+                  options={USO_OPTIONS}
+                  value={usoSeleccionado}
+                  onChange={(val) =>
+                    updateFormData({
+                      ...formData,
+                      [ramo]: { ...datosRamo, uso: val }
+                    })
+                  }
                   variant="mini"
                   mode="radiogroup"
-                  ariaLabelledBy={`${idPrefix}-cil-label`}
+                  ariaLabelledBy={`${idPrefix}-uso-label`}
                   buttonClassName="px-2.5 sm:px-3.5 text-[11px] sm:text-xs"
                 />
               </div>
-            )}
+            </div>
 
             <div className="relative z-10">
               <label
@@ -473,7 +564,7 @@ export default function Cotizador({
                 value={coberturaActual}
                 options={coberturaOptions}
                 onChange={(val) =>
-                  setFormData({
+                  updateFormData({
                     ...formData,
                     cobertura:
                       typeof formData.cobertura === 'object'
@@ -507,7 +598,9 @@ export default function Cotizador({
                     {isFormReady ? 'Listo para cotizar: ' : 'Tu consulta: '}
                   </span>
                   <strong className="text-[#0F172A]">
-                    {[marcaVal, modeloVal, anioVal, localidadVal].filter(Boolean).join(' · ')}
+                    {[marcaVal, modeloVal, versionVal, anioVal, localidadVal]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </strong>
                 </span>
                 <span
@@ -532,6 +625,51 @@ export default function Cotizador({
                 {ramo === 'auto' ? 'Cotizar Auto por WhatsApp' : 'Cotizar Moto por WhatsApp'}
               </span>
             </button>
+
+            {envioReciente && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="animate-field-in rounded-2xl bg-emerald-50/90 border border-emerald-200 p-3.5 text-xs text-slate-800 space-y-2.5"
+              >
+                <div className="flex items-start gap-2">
+                  <CheckCircle2
+                    aria-hidden="true"
+                    className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"
+                  />
+                  <p className="leading-snug">
+                    <strong className="text-[#0F172A]">¡Cotización armada!</strong>{' '}
+                    Si WhatsApp no se abrió automáticamente, podés reabrirlo o copiar el resumen.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <ExternalLink
+                    href={envioReciente.url}
+                    className="inline-flex items-center gap-1.5 bg-[#0F172A] hover:bg-[#21699B] text-white font-semibold px-3 py-1.5 rounded-lg transition-colors"
+                  >
+                    <span>Abrir WhatsApp</span>
+                    <ExternalIcon aria-hidden="true" className="w-3 h-3" />
+                  </ExternalLink>
+                  <button
+                    type="button"
+                    onClick={handleCopiarResumen}
+                    className="inline-flex items-center gap-1.5 bg-white hover:bg-stone-50 text-slate-800 font-semibold px-3 py-1.5 rounded-lg border border-stone-300 transition-colors cursor-pointer"
+                  >
+                    {copiado ? (
+                      <>
+                        <Check aria-hidden="true" className="w-3.5 h-3.5 text-emerald-600" />
+                        <span className="text-emerald-700">¡Resumen copiado!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy aria-hidden="true" className="w-3.5 h-3.5 text-slate-600" />
+                        <span>Copiar resumen</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            )}
 
             <p className="flex items-center justify-center gap-1.5 text-[11px] text-slate-600 text-center">
               <Lock aria-hidden="true" className="w-3 h-3 text-[#21699B] shrink-0" />
