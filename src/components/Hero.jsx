@@ -2,12 +2,13 @@ import { CheckCircle2, FileText, ChevronRight, BadgeCheck } from 'lucide-react';
 import Cotizador from './cotizador/Cotizador';
 import ExternalLink from './ui/ExternalLink';
 import { MENSAJES_WHATSAPP, PRODUCTOR } from '../config';
+import { COMPANIAS } from '../data/companias';
 import { linkWhatsApp } from '../utils/whatsapp';
 
 const BENEFICIOS = [
-  'Comparativa real en el día (sin robots ni 0800)',
-  'Alta 100% digital con 4 fotos desde tu celular',
-  `Trato directo con ${PRODUCTOR.nombreCorto} (MP ${PRODUCTOR.matricula})`
+  'Comparativa real en el día hábil, sin bots ni call centers',
+  'Emisión 100% digital desde tu celular',
+  `Trato directo con ${PRODUCTOR.nombreCorto} (Mat. SSN ${PRODUCTOR.matricula})`
 ];
 
 export default function Hero({
@@ -33,10 +34,10 @@ export default function Hero({
         className="pointer-events-none absolute top-32 -left-24 w-[360px] h-[360px] rounded-full bg-[#21699B]/8 blur-3xl"
       />
 
-      <div className="relative max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-11 sm:pt-7 sm:pb-14 lg:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-x-10 lg:gap-y-6 items-start">
+      <div className="relative max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-11 sm:pt-7 sm:pb-14 lg:pt-5 lg:pb-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-6 lg:gap-x-10 lg:gap-y-6 items-start">
           {/* 1. Encabezado compacto */}
-          <div className="order-1 lg:col-span-6 lg:pt-3 space-y-3.5 sm:space-y-4 animate-hero-in">
+          <div className="order-1 lg:col-span-6 lg:pt-2 space-y-3.5 sm:space-y-4">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-sm border border-stone-300/80 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] text-[#1E567C] text-[11px] sm:text-xs font-bold tracking-wide uppercase">
               <span className="w-1.5 h-1.5 rounded-full bg-[#6DA6C9]" aria-hidden="true" />
               <span>Seguros de Autos y Motos · {PRODUCTOR.zona}</span>
@@ -44,8 +45,8 @@ export default function Hero({
 
             <h1 className="text-[30px] sm:text-4xl lg:text-[46px] font-serif-brand font-bold text-[#0F172A] leading-[1.1] tracking-tight">
               {ramo === 'auto'
-                ? 'Tu cotización de auto '
-                : 'Tu cotización de moto '}
+                ? 'Cotizá el seguro de tu auto '
+                : 'Cotizá el seguro de tu moto '}
               <span className="relative inline-block italic font-semibold text-[#21699B] whitespace-nowrap">
                 en el día,
                 <svg
@@ -63,11 +64,15 @@ export default function Hero({
                   />
                 </svg>
               </span>{' '}
-              entre varias compañías.
+              entre {COMPANIAS.length} compañías.
             </h1>
 
             <p className="text-sm sm:text-[17px] text-slate-700 leading-relaxed max-w-md pt-0.5">
-              Comparamos entre <strong className="text-[#0F172A] font-semibold">5 aseguradoras líderes</strong> y te enviamos la mejor opción por WhatsApp, con atención directa de tu productor.
+              Comparamos entre{' '}
+              <strong className="text-[#0F172A] font-semibold">
+                {COMPANIAS.length} aseguradoras líderes
+              </strong>{' '}
+              y te enviamos las mejores opciones por WhatsApp, con atención directa de tu productor en {PRODUCTOR.zona}.
             </p>
           </div>
 
@@ -117,10 +122,10 @@ export default function Hero({
                 </span>
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[#0F172A] truncate">
+                <p className="text-xs font-bold text-[#0F172A]">
                   {PRODUCTOR.nombreCompleto}
                 </p>
-                <p className="text-[11px] text-slate-600 truncate">
+                <p className="text-[11px] text-slate-600 leading-snug">
                   Productor Asesor Matriculado · SSN {PRODUCTOR.matricula} · {PRODUCTOR.zona}
                 </p>
               </div>
@@ -135,8 +140,8 @@ export default function Hero({
                   <FileText aria-hidden="true" className="w-4 h-4" />
                 </div>
                 <div className="text-xs leading-snug">
-                  <span className="font-bold text-slate-900 block">¿Ya tenés seguro y pagás caro?</span>
-                  <span className="text-slate-600">Mandanos foto de tu póliza y mejoramos el costo</span>
+                  <span className="font-bold text-slate-900 block">¿Ya tenés seguro y pagás de más?</span>
+                  <span className="text-slate-600">Mandanos foto de tu póliza y comparamos precio y cobertura sin cargo</span>
                 </div>
                 <ChevronRight
                   aria-hidden="true"

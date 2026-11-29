@@ -17,6 +17,7 @@ export const MARCAS_AUTOS_AR = [
       'Suran / Suran Cross',
       'T-Cross',
       'Taos',
+      'Tera',
       'The Beetle',
       'Tiguan Allspace',
       'Up!',
@@ -63,6 +64,7 @@ export const MARCAS_AUTOS_AR = [
       'Punto',
       'Siena / Grand Siena',
       'Strada',
+      'Titano',
       'Toro',
       'Uno (Way / Novo / Fire)'
     ]
@@ -309,6 +311,14 @@ export const MARCAS_AUTOS_AR = [
       'Q3',
       'Q5'
     ]
+  },
+  {
+    nombre: 'BAIC',
+    modelos: ['BJ30', 'X35', 'X55 II']
+  },
+  {
+    nombre: 'Haval / GWM',
+    modelos: ['H6', 'Jolion']
   }
 ];
 
@@ -318,10 +328,12 @@ export const MARCAS_MOTOS_AR = [
     modelos: [
       'Wave 110S',
       'Navi 110',
+      'Elite 125',
       'CB 125 F Twister',
       'GLH 150 (Gaucha)',
       'CG 150 Titan / New Titan',
       'XR 150 L',
+      'PCX 160',
       'XR 190 L',
       'CB 250 Twister',
       'XR 250 Tornado',
@@ -334,7 +346,7 @@ export const MARCAS_MOTOS_AR = [
   {
     nombre: 'Gilera',
     modelos: [
-      'Smash 110 (Base / Full / Tunning)',
+      'Smash 110 (Base / Full / Tuning)',
       'Smash X 125',
       'VC 150',
       'Sahel 150',
@@ -348,7 +360,7 @@ export const MARCAS_MOTOS_AR = [
     nombre: 'Keller',
     modelos: [
       'Crono Classic 110 (KN110-8)',
-      'Crono Full 110 / Tunning',
+      'Crono Full 110 / Tuning',
       'Stratus 150',
       'Miracle 150',
       'Miracle 200',
@@ -359,7 +371,7 @@ export const MARCAS_MOTOS_AR = [
   {
     nombre: 'Motomel',
     modelos: [
-      'Blitz 110 (Base / V8 / Full / Tunning)',
+      'Blitz 110 (Base / V8 / Full / Tuning)',
       'DLX 110',
       'Max 110 (Dax)',
       'S2 150',
@@ -374,7 +386,7 @@ export const MARCAS_MOTOS_AR = [
   {
     nombre: 'Corven',
     modelos: [
-      'Energy 110 (Base / R2 / Full / Tunning)',
+      'Energy 110 (Base / R2 / Full / Tuning)',
       'Mirage 110',
       'Expert 150 (Scooter)',
       'Hunter 150',
@@ -417,7 +429,7 @@ export const MARCAS_MOTOS_AR = [
     nombre: 'Guerrero',
     modelos: [
       'Econo G90',
-      'G110 Trip (Base / Full / Tunning)',
+      'G110 Trip (Base / Full / Tuning)',
       'G110 Dax',
       'GC 150 Urban',
       'GMX 150',
@@ -433,6 +445,7 @@ export const MARCAS_MOTOS_AR = [
       'Rouser NS 160',
       'Rouser NS 200 (Carburada / FI)',
       'Avenger 220',
+      'Rouser N250',
       'Dominar 250',
       'Dominar 400 (UG / Tourer)'
     ]
@@ -446,6 +459,7 @@ export const MARCAS_MOTOS_AR = [
       'FZ-S FI 150 / FZ 16',
       'SZ-RR 150',
       'Ray ZR 125 (Scooter)',
+      'NMAX 155',
       'FZ25 250',
       'XTZ 250',
       'MT-03',
@@ -598,12 +612,45 @@ export const MARCAS_MOTOS_AR = [
       'Hunk 150 / Hunk 160R',
       'Xpulse 200'
     ]
+  },
+  {
+    nombre: 'Beta',
+    modelos: [
+      'BS 110',
+      'Tempo 150 (Scooter)',
+      'TR 2.0 (200)',
+      'Motard 200',
+      'RR 300'
+    ]
+  },
+  {
+    nombre: 'TVS',
+    modelos: [
+      'NTorq 125 (Scooter)',
+      'Raider 125',
+      'Apache RTR 160',
+      'Apache RTR 200',
+      'RR 310'
+    ]
+  },
+  {
+    nombre: 'Zontes',
+    modelos: [
+      'G1 155 / U1 155',
+      '350 T / 350 T2',
+      '350 R',
+      '350 GK',
+      '350 X'
+    ]
   }
 ];
 
 export function inferirCilindradaMoto(modelo) {
   if (!modelo || typeof modelo !== 'string') return null;
-  if (/\b(MT-03|YZF-R3|R3|Africa Twin)\b/i.test(modelo)) {
+  if (/\b(251S|TRK\s*251)\b/i.test(modelo)) {
+    return 'Hasta 250cc';
+  }
+  if (/\b(MT-03|YZF-R3|Africa Twin)\b/i.test(modelo)) {
     return 'Más de 250cc';
   }
   const coincidencias = modelo.match(/\d{2,4}/g);
@@ -617,7 +664,7 @@ export function inferirCilindradaMoto(modelo) {
   return Math.max(...cilindradas) > 250 ? 'Más de 250cc' : 'Hasta 250cc';
 }
 
-export const ANIO_ACTUAL = new Date().getFullYear();
+export const ANIO_ACTUAL = Math.max(new Date().getFullYear(), 2026);
 export const ANIO_MINIMO_LISTA = 1995;
 
 export const ANIOS_ANTERIORES = Array.from(

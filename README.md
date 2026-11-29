@@ -22,7 +22,7 @@ somosmas-seguros-dev/
 ├── docs/
 │   └── estilo-colores-fuentes.txt   # Guía visual de marca, paleta y tipografías
 ├── public/
-│   ├── img/                         # Logos de aseguradoras y assets Open Graph
+│   ├── img/                         # Logos de 6 aseguradoras (incl. Triunfo Seguros) y assets Open Graph
 │   ├── apple-touch-icon.png         # Icono iOS (180x180)
 │   ├── robots.txt
 │   ├── sitemap.xml
@@ -40,16 +40,16 @@ somosmas-seguros-dev/
 │   │   │   └── formStyles.js        # Clases compartidas para inputs del formulario
 │   │   ├── BotonWhatsApp.jsx        # Acceso flotante WhatsApp + volver al cotizador
 │   │   ├── BrandLogo.jsx            # Marca tipográfica SOMOSMAS seguros
-│   │   ├── Emergencia.jsx           # Teléfonos de grúas 24 hs y pasos ante siniestros
-│   │   ├── Footer.jsx               # Datos SSN y aviso de privacidad
+│   │   ├── Faq.jsx                  # Preguntas frecuentes (acordeón accesible)
+│   │   ├── Footer.jsx               # Datos SSN, zonas de Córdoba y aviso de privacidad
 │   │   ├── Header.jsx               # Barra de navegación sticky
 │   │   ├── Hero.jsx                 # Encabezado principal + cotizador protagonista
-│   │   ├── LogosCompanias.jsx       # Grilla de aseguradoras
+│   │   ├── LogosCompanias.jsx       # Grilla 3x2 de 6 aseguradoras líderes
 │   │   ├── Planes.jsx               # Tarjetas comparativas de coberturas Auto/Moto
-│   │   └── TopBar.jsx               # Barra superior con matrícula SSN y acceso a grúas
+│   │   └── TopBar.jsx               # Barra superior con matrícula SSN y acceso rápido
 │   ├── data/
 │   │   ├── coberturas.js            # Planes y beneficios por ramo (auto/moto)
-│   │   ├── companias.js             # Aseguradoras, logos, dimensiones y líneas 0800
+│   │   ├── companias.js             # Catálogo de 6 aseguradoras (incl. Triunfo Seguros), logos y dimensiones
 │   │   └── vehiculos.js             # Catálogo de marcas/modelos AR, años y localidades
 │   ├── utils/
 │   │   └── whatsapp.js              # Sanitización de campos y armado de links wa.me
@@ -96,7 +96,7 @@ npm run preview
 
 - **Número de WhatsApp, productor o límites del formulario:** editar [`src/config.js`](src/config.js).
 - **Marcas, modelos o localidades:** editar [`src/data/vehiculos.js`](src/data/vehiculos.js).
-- **Planes de cobertura y aseguradoras:** editar [`src/data/coberturas.js`](src/data/coberturas.js) y [`src/data/companias.js`](src/data/companias.js).
+- **Planes de cobertura y aseguradoras:** editar [`src/data/coberturas.js`](src/data/coberturas.js) y [`src/data/companias.js`](src/data/companias.js) (6 compañías: Galicia Seguros, Mercantil Andina, Provincia Seguros, Sancor Seguros, El Norte Seguros y Triunfo Seguros).
 - **Datos estructurados SEO (`Schema.org`):** cuando quieras sumar dirección exacta de oficina, horarios o redes en Google, podés completar `address.streetAddress`, `address.postalCode`, `openingHoursSpecification` y `sameAs` en [`index.html`](index.html) y validarlos en [Rich Results Test](https://search.google.com/test/rich-results).
 
 ---

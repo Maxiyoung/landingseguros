@@ -7,15 +7,20 @@ import SegmentedControl from './ui/SegmentedControl';
 function NivelCobertura({ nivel = 1, dark = false }) {
   return (
     <div
-      className="flex items-center gap-1"
+      role="meter"
+      aria-valuemin={1}
+      aria-valuemax={3}
+      aria-valuenow={nivel}
       aria-label={`Nivel de cobertura ${nivel} de 3`}
       title={`Nivel de protección ${nivel} de 3`}
+      className="flex items-center gap-1"
     >
       {[1, 2, 3].map((step) => {
         const active = step <= nivel;
         return (
           <span
             key={step}
+            aria-hidden="true"
             className={`h-1.5 rounded-full transition-all ${
               step === 3 ? 'w-4' : 'w-3'
             } ${
@@ -34,10 +39,17 @@ function NivelCobertura({ nivel = 1, dark = false }) {
   );
 }
 
+function canUseSpotlight() {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  return (
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
 function PlanCard({ plan, ramo, onSeleccionarPlan }) {
   const isDestacado = Boolean(plan.destacado);
   const isObligatorio = plan.badge.includes('Obligatorio');
-  const rectRef = useRef(null);
   const rafRef = useRef(null);
 
   useEffect(() => {
@@ -46,12 +58,7 @@ function PlanCard({ plan, ramo, onSeleccionarPlan }) {
     };
   }, []);
 
-  const handleMouseEnter = (e) => {
-    rectRef.current = e.currentTarget.getBoundingClientRect();
-  };
-
   const handleMouseLeave = () => {
-    rectRef.current = null;
     if (rafRef.current) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -59,16 +66,16 @@ function PlanCard({ plan, ramo, onSeleccionarPlan }) {
   };
 
   const handleMouseMove = (e) => {
+    if (!canUseSpotlight()) return;
     const target = e.currentTarget;
-    const rect = rectRef.current || target.getBoundingClientRect();
-    rectRef.current = rect;
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    const clientX = e.clientX;
+    const clientY = e.clientY;
 
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     rafRef.current = requestAnimationFrame(() => {
-      target.style.setProperty('--spot-x', `${x}px`);
-      target.style.setProperty('--spot-y', `${y}px`);
+      const rect = target.getBoundingClientRect();
+      target.style.setProperty('--spot-x', `${clientX - rect.left}px`);
+      target.style.setProperty('--spot-y', `${clientY - rect.top}px`);
       rafRef.current = null;
     });
   };
@@ -164,8 +171,8 @@ function PlanCard({ plan, ramo, onSeleccionarPlan }) {
         onClick={() => onSeleccionarPlan(ramo, plan.valor)}
         className={
           isDestacado
-            ? 'btn-shimmer relative w-full bg-[#6DA6C9] hover:bg-[#7DB3D4] text-[#0F172A] text-center font-bold py-3.5 rounded-xl text-sm shadow-[0_8px_22px_-6px_rgba(109,166,201,0.5)] active:scale-[0.985] transition-all cursor-pointer'
-            : 'relative w-full py-3.5 px-4 rounded-xl border border-slate-300 hover:border-[#0F172A] hover:bg-[#0F172A] text-slate-800 hover:text-white font-semibold text-sm text-center active:scale-[0.985] transition-all duration-200 cursor-pointer'
+            ? 'btn-shimmer relative w-full bg-[#6DA6C9] hover:bg-[#7DB3D4] text-[#0F172A] text-center font-bold py-3.5 rounded-xl text-sm shadow-[0_8px_22px_-6px_rgba(109,166,201,0.5)] active:scale-[0.985] transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+            : 'relative w-full py-3.5 px-4 rounded-xl border border-slate-400 hover:border-[#0F172A] hover:bg-[#0F172A] text-slate-800 hover:text-white font-semibold text-sm text-center active:scale-[0.985] transition-all duration-200 cursor-pointer'
         }
       >
         {plan.botonTexto}
@@ -176,10 +183,9 @@ function PlanCard({ plan, ramo, onSeleccionarPlan }) {
   if (isDestacado) {
     return (
       <div
-        onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onMouseMove={handleMouseMove}
-        className="group order-first md:order-none relative rounded-[25px] p-[1.5px] bg-gradient-to-b from-[#6DA6C9] via-[#6DA6C9]/40 to-[#21699B]/70 shadow-[0_24px_54px_-16px_rgba(15,23,42,0.45)] hover:-translate-y-1.5 transition-all duration-300 flex"
+        className="group relative rounded-[25px] p-[1.5px] bg-gradient-to-b from-[#6DA6C9] via-[#6DA6C9]/40 to-[#21699B]/70 shadow-[0_24px_54px_-16px_rgba(15,23,42,0.45)] hover:-translate-y-1.5 transition-all duration-300 flex"
       >
         <div className="absolute -top-3.5 right-5 z-20 bg-gradient-to-r from-[#6DA6C9] to-[#87BBD9] text-[#0F172A] text-[10px] font-extrabold tracking-wider px-3 py-1 rounded-full uppercase shadow-md inline-flex items-center gap-1">
           <Sparkles aria-hidden="true" className="w-3 h-3" />
@@ -195,7 +201,6 @@ function PlanCard({ plan, ramo, onSeleccionarPlan }) {
 
   return (
     <div
-      onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onMouseMove={handleMouseMove}
       className="group relative overflow-hidden bg-white rounded-3xl p-6 sm:p-7 border border-stone-200/90 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.08)] hover:-translate-y-1 hover:border-[#6DA6C9]/75 hover:shadow-[0_18px_38px_-14px_rgba(15,23,42,0.12)] transition-all duration-300 flex flex-col justify-between"
@@ -258,7 +263,7 @@ export default function Planes({ ramo, onRamoChange, onSeleccionarPlan }) {
         </div>
 
         <p className="mt-6 text-[11px] text-slate-600 text-center leading-relaxed max-w-2xl mx-auto">
-          Las coberturas, alcances de asistencia/grúa y emisión están sujetos a la antigüedad y uso del vehículo, inspección previa y condiciones particulares de cada aseguradora.
+          Las coberturas, alcances de asistencia, topes/franquicias y emisión están sujetos a la antigüedad y uso del vehículo, inspección previa y condiciones generales y particulares de la aseguradora emitente.
         </p>
       </Reveal>
     </section>

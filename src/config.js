@@ -15,15 +15,15 @@ export const SSN_INFO = {
   telefono: '0800-666-8400',
   telefonoHref: 'tel:08006668400',
   webLabel: 'argentina.gob.ar/ssn',
-  webUrl: 'https://www.argentina.gob.ar/ssn'
+  webUrl: 'https://www.argentina.gob.ar/ssn',
+  verificacionUrl: 'https://www.argentina.gob.ar/ssn/sujetos-habilitados'
 };
 
 export const MENSAJES_WHATSAPP = {
-  consultaGeneral: 'Hola! Quiero hacer una consulta sobre seguros.',
-  contactoDirecto: 'Hola! Quiero cotizar el seguro de mi vehículo.',
+  consultaGeneral: '¡Hola! Quiero hacer una consulta sobre seguros.',
+  contactoDirecto: '¡Hola! Quiero cotizar el seguro de mi vehículo.',
   revisarPoliza:
-    'Hola! Te mando foto de mi póliza actual para ver si podemos mejorar el precio o la cobertura.',
-  denunciaSiniestro: 'Hola! Tuve un siniestro y necesito hacer la denuncia.'
+    '¡Hola! Te mando foto de mi póliza actual para ver si podemos mejorar el precio o la cobertura.'
 };
 
 export const LIMITES_FORMULARIO = {

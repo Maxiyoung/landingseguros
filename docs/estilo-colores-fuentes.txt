@@ -21,7 +21,7 @@ A) Fuente de Titulos y Logo (Serif):
    - Fallback CSS: 'Fraunces', Georgia, serif
    - Pesos utilizados: 600 Italic (enfasis H1) y 700 (Bold)
    - Donde se usa: Logo "SOMOSMAS seguros", Titulo principal (H1), Titulos de
-     seccion (H2), nombres de planes (H3) y nombres de aseguradoras en Gruas.
+     seccion (H2) y nombres de planes (H3).
 
 B) Fuente de Cuerpo, Interfaz y Formulario (Sans-Serif):
    - Nombre: Plus Jakarta Sans Variable (@fontsource-variable/plus-jakarta-sans)
@@ -52,7 +52,7 @@ B) AZULES DE MARCA (IDENTIDAD SOMOSMAS):
      HEX: #6DA6C9  |  RGB: rgb(109, 166, 201)
    - Celeste Marca Hover (Estado hover del boton en plan destacado):
      HEX: #5B94B7  |  RGB: rgb(91, 148, 183)
-   - Azul Institucional / CTA Principal (Boton "Cotizar por WhatsApp", switches activos, botones 0800):
+   - Azul Institucional / CTA Principal (Boton "Cotizar por WhatsApp" y switches activos):
      HEX: #21699B  |  RGB: rgb(33, 105, 155)
    - Azul Institucional Hover (Estado hover del boton principal de cotizar):
      HEX: #19527A  |  RGB: rgb(25, 82, 122)
@@ -95,7 +95,7 @@ E) COLORES FUNCIONALES (WHATSAPP Y ESTADOS):
   Sombra: 0 20px 50px rgba(15, 23, 42, 0.10)
 - Tarjetas de Planes (Coberturas):
   Border-radius: 24px (1.5rem)
-- Contenedores de Logos y Tarjetas de Gruas:
+- Contenedores de Logos (6 aseguradoras, incluida Triunfo Seguros) y Preguntas Frecuentes (Faq):
   Border-radius: 16px (1rem)
 - Campos del Formulario (Selects e Inputs):
   Border-radius: 12px (0.75rem)

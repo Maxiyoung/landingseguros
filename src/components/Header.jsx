@@ -7,8 +7,9 @@ import { linkWhatsApp } from '../utils/whatsapp';
 
 const NAV_LINKS = [
   { href: '#cotizador', label: 'Cotizar' },
-  { href: '#coberturas', label: 'Planes Auto y Moto' },
-  { href: '#emergencia', label: 'Grúas 24 hs' }
+  { href: '#companias', label: 'Aseguradoras' },
+  { href: '#coberturas', label: 'Planes' },
+  { href: '#preguntas', label: 'Preguntas' }
 ];
 
 export default function Header() {
@@ -42,7 +43,7 @@ export default function Header() {
             : 'bg-[#F5F2EB]/75 backdrop-blur-md border-stone-300/50'
         }`}
       >
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex justify-between items-center">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex justify-between items-center gap-3">
           <BrandLogo />
 
           <nav aria-label="Navegación principal" className="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-700">
@@ -59,13 +60,14 @@ export default function Header() {
 
           <ExternalLink
             href={linkWhatsApp(MENSAJES_WHATSAPP.contactoDirecto)}
-            className="group inline-flex items-center gap-2 bg-[#0F172A] hover:bg-[#21699B] text-white text-xs sm:text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-full shadow-[0_6px_18px_-6px_rgba(15,23,42,0.45)] hover:shadow-[0_10px_22px_-6px_rgba(33,105,155,0.5)] hover:-translate-y-0.5 active:translate-y-0 ring-1 ring-white/10 transition-all duration-200"
+            className="group inline-flex items-center gap-2 whitespace-nowrap shrink-0 bg-[#0F172A] hover:bg-[#21699B] text-white text-xs sm:text-sm font-semibold px-3.5 sm:px-5 py-2.5 rounded-full shadow-[0_6px_18px_-6px_rgba(15,23,42,0.45)] hover:shadow-[0_10px_22px_-6px_rgba(33,105,155,0.5)] hover:-translate-y-0.5 active:translate-y-0 ring-1 ring-white/10 transition-all duration-200"
           >
             <MessageCircle
               aria-hidden="true"
-              className="w-4 h-4 text-[#6DA6C9] group-hover:text-white group-hover:scale-110 transition-all duration-200"
+              className="w-4 h-4 text-[#6DA6C9] group-hover:text-white group-hover:scale-110 transition-all duration-200 shrink-0"
             />
-            <span>WhatsApp Directo</span>
+            <span className="sm:hidden">WhatsApp</span>
+            <span className="hidden sm:inline">Consultar por WhatsApp</span>
           </ExternalLink>
         </div>
       </header>

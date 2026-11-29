@@ -2,40 +2,40 @@ import { useRef } from 'react';
 
 const VARIANT_STYLES = {
   card: {
-    container: 'p-1.5 bg-[#F5F2EB] rounded-2xl border border-stone-200/90',
+    container: 'p-1.5 bg-[#F5F2EB] rounded-2xl border border-stone-300/90',
     indicator:
       'top-1.5 bottom-1.5 left-1.5 w-[calc(50%-6px)] rounded-xl bg-[#0F172A] shadow-[0_6px_16px_-4px_rgba(15,23,42,0.38)] duration-300',
-    buttonBase: 'py-3 px-3 rounded-xl text-sm font-bold',
+    buttonBase: 'min-h-[44px] py-3 px-3 rounded-xl text-sm font-bold',
     activeText: 'text-white',
-    inactiveText: 'text-slate-600 hover:text-slate-900',
+    inactiveText: 'text-slate-700 hover:text-slate-900',
     activeIcon: 'text-[#6DA6C9]',
     inactiveIcon: 'text-slate-500'
   },
   pill: {
     container:
-      'p-1 bg-white rounded-full border border-stone-300/80 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)]',
+      'p-1 bg-white rounded-full border border-slate-300/90 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)]',
     indicator: 'top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-[#0F172A] shadow-sm duration-300',
-    buttonBase: 'px-4 py-2 rounded-full text-xs sm:text-sm font-bold',
+    buttonBase: 'min-h-[38px] px-4 py-2 rounded-full text-xs sm:text-sm font-bold',
     activeText: 'text-white',
-    inactiveText: 'text-slate-600 hover:text-slate-900',
+    inactiveText: 'text-slate-700 hover:text-slate-900',
     activeIcon: 'text-[#6DA6C9]',
     inactiveIcon: 'text-slate-500'
   },
   pillCream: {
-    container: 'p-1 bg-[#F5F2EB] rounded-full border border-stone-200/90',
+    container: 'p-1 bg-[#F5F2EB] rounded-full border border-stone-300/90',
     indicator: 'top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-[#0F172A] shadow-xs duration-300',
-    buttonBase: 'px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold',
+    buttonBase: 'min-h-[38px] px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold',
     activeText: 'text-white',
     inactiveText: 'text-slate-700 hover:text-slate-900',
     activeIcon: 'text-[#6DA6C9]',
-    inactiveIcon: 'text-[#6DA6C9]'
+    inactiveIcon: 'text-[#21699B]'
   },
   mini: {
-    container: 'p-0.5 bg-[#F5F2EB] rounded-full border border-slate-300/90',
+    container: 'p-0.5 bg-[#F5F2EB] rounded-full border border-slate-400/90',
     indicator: 'top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-[#21699B] shadow-xs duration-250',
-    buttonBase: 'px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap',
+    buttonBase: 'min-h-[38px] px-3 sm:px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap',
     activeText: 'text-white',
-    inactiveText: 'text-slate-600 hover:text-slate-900',
+    inactiveText: 'text-slate-700 hover:text-slate-900',
     activeIcon: 'text-white',
     inactiveIcon: 'text-slate-500'
   }
@@ -123,7 +123,7 @@ export default function SegmentedControl({
             type="button"
             onClick={() => onChange(opt.value)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`relative z-10 flex items-center justify-center gap-1.5 sm:gap-2 transition-colors cursor-pointer ${
+            className={`relative z-10 flex items-center justify-center gap-1.5 sm:gap-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#21699B] ${
               styles.buttonBase
             } ${isSelected ? styles.activeText : styles.inactiveText} ${buttonClassName}`.trim()}
             {...roleProps}

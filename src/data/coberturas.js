@@ -29,8 +29,8 @@ export const COBERTURAS_POR_RAMO = {
       botonTexto: 'Cotizar Básico',
       items: [
         { texto: 'Daños a terceros y Mercosur' },
-        { texto: 'Certificado digital en el día' },
-        { texto: 'Asistencia y remolque según condiciones de póliza' }
+        { texto: 'Certificado digital al emitirse la póliza (listo para Mi Argentina)' },
+        { texto: 'Asistencia y auxilio mecánico según condiciones de póliza' }
       ]
     },
     {
@@ -46,7 +46,7 @@ export const COBERTURAS_POR_RAMO = {
       items: [
         { texto: 'Todo lo incluido en Terceros Full' },
         { texto: 'Daños parciales por choque propio', negrita: true },
-        { texto: 'Franquicia fija o variable a elección' }
+        { texto: 'Opciones de franquicia fija o variable según compañía' }
       ]
     }
   ],
@@ -64,8 +64,8 @@ export const COBERTURAS_POR_RAMO = {
       botonTexto: 'Cotizar Robo Moto',
       items: [
         { texto: 'Robo y Hurto Total de la moto', negrita: true },
-        { texto: 'Incendio Total y Destrucción Total' },
-        { texto: 'Responsabilidad Civil + Grúa 24 hs' }
+        { texto: 'Incendio Total y opción de Destrucción Total' },
+        { texto: 'Responsabilidad Civil + Asistencia según plan' }
       ]
     },
     {
@@ -79,8 +79,8 @@ export const COBERTURAS_POR_RAMO = {
       ordenDesktop: 1,
       botonTexto: 'Cotizar Básico',
       items: [
-        { texto: 'Daños a terceros y acompañante' },
-        { texto: 'Certificado digital en el día' },
+        { texto: 'Daños a terceros y acompañante (según condiciones RC)' },
+        { texto: 'Certificado digital al emitirse la póliza (listo para Mi Argentina)' },
         { texto: 'Cobertura nacional y Mercosur' }
       ]
     },
@@ -96,8 +96,8 @@ export const COBERTURAS_POR_RAMO = {
       botonTexto: 'Cotizar Moto Full',
       items: [
         { texto: 'Todo el plan Robo e Incendio Premium' },
-        { texto: 'Reposición de unidad 0km (1° año)', negrita: true },
-        { texto: 'Adicional Granizo y Grúa ampliada' }
+        { texto: 'Opción de reposición 0km (unidades nuevas, según compañía)', negrita: true },
+        { texto: 'Opcionales de granizo y asistencia ampliada según plan' }
       ]
     }
   ]
