@@ -12,6 +12,7 @@ export default function SearchableSelect({
   id,
   labelId,
   ariaLabel,
+  describedBy,
   value,
   onChange,
   options = [],
@@ -153,6 +154,17 @@ export default function SearchableSelect({
     }
 
     if (e.key === 'Tab') {
+      if (e.shiftKey) {
+        e.preventDefault();
+        setOpen(false);
+        btnRef.current?.focus({ preventScroll: true });
+        return;
+      }
+      // Si el foco está dentro del menú desplegable, lo devolvemos al trigger antes
+      // de desmontar el menú para que Tab continúe naturalmente al campo siguiente.
+      if (document.activeElement !== btnRef.current) {
+        btnRef.current?.focus({ preventScroll: true });
+      }
       setOpen(false);
       return;
     }
@@ -166,6 +178,9 @@ export default function SearchableSelect({
 
     if (e.key === 'ArrowDown') {
       e.preventDefault();
+      if (searchable && document.activeElement !== searchInputRef.current) {
+        searchInputRef.current?.focus({ preventScroll: true });
+      }
       setActiveIndex((prev) =>
         allDisplayOptions.length ? (prev + 1) % allDisplayOptions.length : 0
       );
@@ -174,6 +189,9 @@ export default function SearchableSelect({
 
     if (e.key === 'ArrowUp') {
       e.preventDefault();
+      if (searchable && document.activeElement !== searchInputRef.current) {
+        searchInputRef.current?.focus({ preventScroll: true });
+      }
       setActiveIndex((prev) =>
         allDisplayOptions.length
           ? (prev - 1 + allDisplayOptions.length) % allDisplayOptions.length
@@ -194,6 +212,15 @@ export default function SearchableSelect({
       return;
     }
 
+    if (e.key === ' ' && !searchable) {
+      e.preventDefault();
+      const target = allDisplayOptions[activeIndex];
+      if (target) {
+        handleSelect(target.value);
+      }
+      return;
+    }
+
     if (e.key === 'Enter') {
       e.preventDefault();
       const target = allDisplayOptions[activeIndex];
@@ -202,6 +229,8 @@ export default function SearchableSelect({
       }
     }
   };
+
+  const hasListbox = open && allDisplayOptions.length > 0;
 
   return (
     <div ref={containerRef} className={`relative ${open ? 'z-50' : 'z-0'}`}>
@@ -212,25 +241,26 @@ export default function SearchableSelect({
         disabled={disabled}
         aria-labelledby={labelId ? `${labelId} ${valueId}` : undefined}
         aria-label={labelId ? undefined : ariaLabel}
+        aria-describedby={describedBy || undefined}
         aria-invalid={invalid || undefined}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-controls={open ? listboxId : undefined}
+        aria-controls={hasListbox ? listboxId : undefined}
         onClick={() => (open ? setOpen(false) : openDropdown())}
         onKeyDown={handleKeyDown}
-        className={`w-full flex items-center justify-between gap-2 text-left rounded-xl border outline-none transition-all cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed focus-visible:border-[#21699B] focus-visible:ring-3 focus-visible:ring-[#21699B]/20 ${
-          compact ? 'pl-3 pr-2.5 py-3' : 'pl-4 pr-3.5 py-3'
+        className={`w-full flex items-center justify-between gap-1.5 sm:gap-2 text-left rounded-xl border outline-none transition-all cursor-pointer disabled:opacity-70 disabled:bg-stone-100 disabled:cursor-not-allowed focus-visible:border-[#21699B] focus-visible:ring-3 focus-visible:ring-[#21699B]/20 ${
+          compact ? 'pl-2.5 pr-2 py-3 sm:pl-3 sm:pr-2.5' : 'pl-4 pr-3.5 py-3'
         } ${
           open
             ? 'bg-white border-[#21699B] ring-3 ring-[#21699B]/15'
             : invalid
             ? 'bg-rose-50/40 border-rose-400 ring-3 ring-rose-400/15'
-            : 'border-slate-300/90 bg-[#FAF9F6] hover:bg-white'
+            : 'border-slate-400/90 bg-[#FAF9F6] hover:bg-white'
         }`}
       >
         <span
           id={valueId}
-          className={`truncate text-base sm:text-sm ${
+          className={`truncate text-sm ${
             selectedOption
               ? 'text-slate-900 font-semibold'
               : 'text-slate-600 font-normal'
@@ -266,7 +296,7 @@ export default function SearchableSelect({
                   role="combobox"
                   aria-autocomplete="list"
                   aria-expanded={open}
-                  aria-controls={listboxId}
+                  aria-controls={hasListbox ? listboxId : undefined}
                   aria-activedescendant={activeOptionId}
                   aria-label={searchPlaceholder}
                   value={query}
@@ -275,7 +305,7 @@ export default function SearchableSelect({
                     setActiveIndex(0);
                   }}
                   placeholder={searchPlaceholder}
-                  className="w-full pl-8 pr-3 py-2 text-base sm:text-xs rounded-xl bg-white border border-stone-200/90 focus:border-[#21699B] focus:ring-2 focus:ring-[#21699B]/15 outline-none text-slate-900 placeholder:text-slate-500"
+                  className="w-full pl-8 pr-3 py-2 text-base sm:text-xs rounded-xl bg-white border border-slate-300/90 focus:border-[#21699B] focus:ring-2 focus:ring-[#21699B]/15 outline-none text-slate-900 placeholder:text-slate-600"
                 />
               </div>
             </div>
@@ -316,11 +346,19 @@ export default function SearchableSelect({
                     onClick={() => handleSelect(opt.value)}
                     className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-sm transition-colors cursor-pointer select-none ${
                       opt.isExtra
-                        ? 'mt-1 border-t border-stone-100 pt-2.5 font-semibold text-[#21699B] hover:bg-[#21699B]/8'
+                        ? `mt-1 border-t border-stone-100 pt-2.5 font-semibold text-[#21699B] ${
+                            isHighlighted
+                              ? 'bg-[#21699B]/12 ring-1 ring-inset ring-[#21699B]/35'
+                              : 'hover:bg-[#21699B]/8'
+                          }`
                         : isSelected
-                        ? 'bg-[#21699B]/10 text-[#0F172A] font-semibold'
+                        ? `text-[#0F172A] font-semibold ${
+                            isHighlighted
+                              ? 'bg-[#21699B]/16 ring-1 ring-inset ring-[#21699B]/45'
+                              : 'bg-[#21699B]/10'
+                          }`
                         : isHighlighted
-                        ? 'bg-[#F5F2EB] text-[#0F172A]'
+                        ? 'bg-[#F5F2EB] text-[#0F172A] ring-1 ring-inset ring-stone-300/80'
                         : 'text-slate-700 hover:bg-[#F5F2EB]/80'
                     }`}
                   >

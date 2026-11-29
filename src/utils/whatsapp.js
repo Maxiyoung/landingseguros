@@ -1,18 +1,55 @@
 import { LIMITES_FORMULARIO, WHATSAPP_NUMBER } from '../config.js';
+import { CP_POR_LOCALIDAD } from '../data/vehiculos.js';
 
 /**
  * Limpia un texto ingresado por el usuario para evitar saltos de línea,
- * caracteres de control o símbolos de formato que alteren el mensaje de WhatsApp.
+ * caracteres de control (C0/C1), controles bidireccionales o símbolos de formato
+ * que alteren el mensaje de WhatsApp.
  */
 export function sanitizarCampoTexto(valor, maxLength = 60) {
   if (typeof valor !== 'string') return '';
   // eslint-disable-next-line no-control-regex
-  const sinControl = valor.replace(/[\u0000-\u001F\u007F]/g, ' ');
+  const sinControl = valor.replace(/[\u0000-\u001F\u007F-\u009F\u2028\u2029\u202A-\u202E\u2066-\u2069]/g, ' ');
   return sinControl
     .replace(/[*_~`]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, maxLength);
+}
+
+/**
+ * Copia texto al portapapeles con fallback para WebViews o contextos sin Clipboard API.
+ */
+export async function copiarAlPortapapeles(texto) {
+  if (typeof texto !== 'string' || !texto) return false;
+
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(texto);
+      return true;
+    } catch {
+      // Continuar al fallback clásico
+    }
+  }
+
+  if (typeof document === 'undefined') return false;
+
+  const textarea = document.createElement('textarea');
+  textarea.value = texto;
+  textarea.setAttribute('readonly', '');
+  textarea.className = 'sr-only';
+  document.body.appendChild(textarea);
+
+  try {
+    textarea.focus({ preventScroll: true });
+    textarea.select();
+    textarea.setSelectionRange(0, texto.length);
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  } finally {
+    textarea.remove();
+  }
 }
 
 export function linkWhatsApp(texto) {
@@ -38,7 +75,10 @@ export function armarMensajeCotizacion(ramo, formData) {
   const esMoto = ramo === 'moto';
   const iconoRamo = esMoto ? '🏍️' : '🚗';
   const nombreRamo = esMoto ? 'moto' : 'auto';
-  const datosVehiculo = formData[ramo];
+  const datosVehiculo =
+    formData && typeof formData[ramo] === 'object' && formData[ramo]
+      ? formData[ramo]
+      : {};
 
   const marcaFinal =
     datosVehiculo.marca === 'OTRA'
@@ -50,33 +90,50 @@ export function armarMensajeCotizacion(ramo, formData) {
       ? sanitizarCampoTexto(datosVehiculo.otroModelo, LIMITES_FORMULARIO.modeloMaxLength)
       : sanitizarCampoTexto(datosVehiculo.modelo, LIMITES_FORMULARIO.modeloMaxLength);
 
-  const vehiculoTexto = `${marcaFinal} ${modeloFinal}`.trim() || 'A confirmar';
-  const anioRaw = datosVehiculo.anio ?? formData.anio ?? '';
-  const otroAnioRaw = datosVehiculo.otroAnio ?? formData.otroAnio ?? '';
+  const versionFinal = sanitizarCampoTexto(
+    datosVehiculo.version,
+    LIMITES_FORMULARIO.versionMaxLength
+  );
+
+  const vehiculoTexto =
+    [marcaFinal, modeloFinal, versionFinal].filter(Boolean).join(' ').trim() ||
+    'A confirmar';
+  const anioRaw = datosVehiculo.anio ?? formData?.anio ?? '';
+  const otroAnioRaw = datosVehiculo.otroAnio ?? formData?.otroAnio ?? '';
   const anioFinal =
     anioRaw === 'OTRO'
       ? sanitizarCampoTexto(otroAnioRaw, 4)
       : sanitizarCampoTexto(anioRaw, 20);
-  const localidadFinal =
-    (formData.localidad === 'OTRA'
-      ? sanitizarCampoTexto(formData.otraLocalidad, LIMITES_FORMULARIO.localidadMaxLength)
-      : sanitizarCampoTexto(formData.localidad, LIMITES_FORMULARIO.localidadMaxLength)) ||
+  const localidadBase =
+    (formData?.localidad === 'OTRA'
+      ? sanitizarCampoTexto(formData?.otraLocalidad, LIMITES_FORMULARIO.localidadMaxLength)
+      : sanitizarCampoTexto(formData?.localidad, LIMITES_FORMULARIO.localidadMaxLength)) ||
     'A confirmar';
+  const cpLocalidad =
+    formData?.localidad !== 'OTRA' ? CP_POR_LOCALIDAD[localidadBase] : null;
+  const localidadFinal = cpLocalidad
+    ? `${localidadBase} (CP ${cpLocalidad})`
+    : localidadBase;
   const coberturaRaw =
-    typeof formData.cobertura === 'object'
+    typeof formData?.cobertura === 'object' && formData.cobertura !== null
       ? formData.cobertura[ramo]
-      : formData.cobertura;
-  const coberturaFinal = sanitizarCampoTexto(coberturaRaw, 80);
+      : formData?.cobertura;
+  const coberturaFinal = sanitizarCampoTexto(coberturaRaw, 80) || 'A confirmar';
+  const usoFinal =
+    sanitizarCampoTexto(datosVehiculo.uso, 40) || 'Particular';
+  const cilindradaFinal =
+    formData?.cilindrada === 'Más de 250cc' ? 'Más de 250cc' : 'Hasta 250cc';
 
   const detalleExtra = esMoto
-    ? `⚙️ *Cilindrada:* ${formData.cilindrada}\n`
-    : `⛽ *¿Tiene GNC?:* ${formData.gnc ? 'Sí (con GNC)' : 'No'}\n`;
+    ? `⚙️ *Cilindrada:* ${cilindradaFinal}\n`
+    : `⛽ *¿Tiene GNC?:* ${formData?.gnc ? 'Sí (con GNC)' : 'No'}\n`;
 
   return (
     `¡Hola! Estuve viendo la web de *SOMOSMAS Seguros* y quiero cotizar mi ${nombreRamo}:\n\n` +
     `${iconoRamo} *${esMoto ? 'Moto' : 'Vehículo'}:* ${vehiculoTexto}\n` +
     `📅 *Año:* ${anioFinal || 'A confirmar'}\n` +
     detalleExtra +
+    `📋 *Uso:* ${usoFinal}\n` +
     `📍 *Localidad:* ${localidadFinal}\n` +
     `🛡️ *Cobertura:* ${coberturaFinal}\n\n` +
     `¿Me podrás pasar opciones? ¡Gracias!`

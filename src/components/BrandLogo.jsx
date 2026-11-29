@@ -1,6 +1,9 @@
 export default function BrandLogo({ size = 'normal', darkBg = false }) {
   const isLarge = size === 'large';
   const mainColor = darkBg ? 'text-white' : 'text-[#141414]';
+  const accentColor = darkBg
+    ? 'text-[#6DA6C9] group-hover:text-[#7DB3D4]'
+    : 'text-[#21699B] group-hover:text-[#19527A]';
   const subColor = darkBg ? 'text-slate-200' : 'text-[#141414]';
 
   return (
@@ -17,7 +20,7 @@ export default function BrandLogo({ size = 'normal', darkBg = false }) {
         } font-serif-brand font-bold leading-none tracking-tight flex`}
       >
         <span className={mainColor}>SOMOS</span>
-        <span className="text-[#6DA6C9] transition-colors duration-200 group-hover:text-[#5B94B7]">
+        <span className={`transition-colors duration-200 ${accentColor}`}>
           MAS
         </span>
       </div>

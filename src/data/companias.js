@@ -4,7 +4,6 @@ export const COMPANIAS = [
     logo: '/img/galicia.png',
     width: 440,
     height: 102,
-    grua: '0800-555-9998',
     tag: 'Respaldo Grupo Financiero Galicia'
   },
   {
@@ -12,7 +11,6 @@ export const COMPANIAS = [
     logo: '/img/mercantil.png',
     width: 225,
     height: 125,
-    grua: '0800-777-2634',
     tag: 'Más de 100 años en el país'
   },
   {
@@ -20,7 +18,6 @@ export const COMPANIAS = [
     logo: '/img/provincia.png',
     width: 187,
     height: 92,
-    grua: '0800-333-0520',
     tag: 'Solidez y cobertura nacional'
   },
   {
@@ -28,15 +25,20 @@ export const COMPANIAS = [
     logo: '/img/sancor.png',
     width: 195,
     height: 78,
-    grua: '0800-777-4643',
-    tag: 'Líder en respuesta de siniestros'
+    tag: 'Grupo asegurador líder del país'
   },
   {
     nombre: 'El Norte Seguros',
     logo: '/img/elnorte.png',
     width: 225,
     height: 225,
-    grua: '0800-888-0200',
-    tag: 'Protección y respaldo para tu seguro'
+    tag: 'Sólida trayectoria y presencia en Córdoba'
+  },
+  {
+    nombre: 'Triunfo Seguros',
+    logo: '/img/triunfo.png',
+    width: 512,
+    height: 127,
+    tag: 'Respaldo federal desde 1967'
   }
 ];

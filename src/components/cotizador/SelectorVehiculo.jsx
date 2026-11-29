@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef } from 'react';
+import { useEffect, useId, useMemo, useRef } from 'react';
 import { LIMITES_FORMULARIO } from '../../config';
 import SearchableSelect from '../ui/SearchableSelect';
 import { getFieldInputClass } from '../ui/formStyles';
@@ -8,15 +8,39 @@ export default function SelectorVehiculo({
   datos,
   onChange,
   marcaSelectRef,
+  otraMarcaInputRef,
+  modeloSelectRef,
+  otroModeloInputRef,
   labelMarca,
   placeholderMarca,
   placeholderOtraMarca,
   placeholderModeloDirecto,
-  errors = {}
+  placeholderVersion,
+  errors = {},
+  errorDescribedBy
 }) {
   const idPrefix = useId();
-  const otraMarcaInputRef = useRef(null);
-  const otroModeloInputRef = useRef(null);
+  const internalOtraMarcaRef = useRef(null);
+  const internalModeloRef = useRef(null);
+  const internalOtroModeloRef = useRef(null);
+  const focusTimerRef = useRef(null);
+
+  const resolvedOtraMarcaRef = otraMarcaInputRef || internalOtraMarcaRef;
+  const resolvedModeloRef = modeloSelectRef || internalModeloRef;
+  const resolvedOtroModeloRef = otroModeloInputRef || internalOtroModeloRef;
+
+  useEffect(() => {
+    return () => {
+      if (focusTimerRef.current) clearTimeout(focusTimerRef.current);
+    };
+  }, []);
+
+  const scheduleFocus = (ref) => {
+    if (focusTimerRef.current) clearTimeout(focusTimerRef.current);
+    focusTimerRef.current = setTimeout(() => {
+      ref.current?.focus();
+    }, 60);
+  };
 
   const marcasOptions = useMemo(
     () => catalogoMarcas.map((m) => m.nombre),
@@ -34,6 +58,13 @@ export default function SelectorVehiculo({
   const modeloId = `${idPrefix}-modelo`;
   const modeloLabelId = `${idPrefix}-modelo-label`;
   const otroModeloId = `${idPrefix}-otro-modelo`;
+  const versionId = `${idPrefix}-version`;
+
+  const modeloSeleccionado = Boolean(
+    datos.marca === 'OTRA'
+      ? (datos.otroModelo || '').trim()
+      : datos.modelo && (datos.modelo !== 'OTRO' || (datos.otroModelo || '').trim())
+  );
 
   return (
     <>
@@ -56,16 +87,21 @@ export default function SelectorVehiculo({
           placeholder={placeholderMarca}
           searchPlaceholder="Buscar marca..."
           invalid={Boolean(errors.marca)}
+          describedBy={errors.marca ? errorDescribedBy : undefined}
           onChange={(val) => {
-            onChange({
-              ...datos,
-              marca: val,
-              otraMarca: val === 'OTRA' ? datos.otraMarca : '',
-              modelo: '',
-              otroModelo: ''
-            });
+            onChange(
+              {
+                ...datos,
+                marca: val,
+                otraMarca: val === 'OTRA' ? datos.otraMarca : '',
+                modelo: '',
+                otroModelo: '',
+                version: ''
+              },
+              ['marca', 'otraMarca', 'modelo', 'otroModelo']
+            );
             if (val === 'OTRA') {
-              setTimeout(() => otraMarcaInputRef.current?.focus(), 60);
+              scheduleFocus(resolvedOtraMarcaRef);
             }
           }}
         />
@@ -75,14 +111,17 @@ export default function SelectorVehiculo({
         <div className="animate-field-in">
           <input
             id={otraMarcaId}
-            ref={otraMarcaInputRef}
+            ref={resolvedOtraMarcaRef}
             type="text"
             maxLength={LIMITES_FORMULARIO.marcaMaxLength}
             aria-label="Escribir otra marca"
             aria-invalid={Boolean(errors.otraMarca) || undefined}
+            aria-describedby={errors.otraMarca ? errorDescribedBy : undefined}
             placeholder={placeholderOtraMarca}
             value={datos.otraMarca}
-            onChange={(e) => onChange({ ...datos, otraMarca: e.target.value })}
+            onChange={(e) =>
+              onChange({ ...datos, otraMarca: e.target.value }, ['otraMarca'])
+            }
             className={getFieldInputClass({
               invalid: Boolean(errors.otraMarca),
               accentFocus: true
@@ -102,13 +141,16 @@ export default function SelectorVehiculo({
         {datos.marca === 'OTRA' ? (
           <input
             id={otroModeloId}
+            ref={resolvedModeloRef}
             type="text"
             maxLength={LIMITES_FORMULARIO.modeloMaxLength}
-            aria-label="Escribir modelo"
             aria-invalid={Boolean(errors.modelo) || undefined}
+            aria-describedby={errors.modelo ? errorDescribedBy : undefined}
             placeholder={placeholderModeloDirecto}
             value={datos.otroModelo}
-            onChange={(e) => onChange({ ...datos, otroModelo: e.target.value })}
+            onChange={(e) =>
+              onChange({ ...datos, otroModelo: e.target.value }, ['modelo'])
+            }
             className={`${getFieldInputClass({ invalid: Boolean(errors.modelo) })} animate-field-in`}
           />
         ) : (
@@ -116,6 +158,7 @@ export default function SelectorVehiculo({
             <SearchableSelect
               id={modeloId}
               labelId={modeloLabelId}
+              triggerRef={resolvedModeloRef}
               disabled={!datos.marca}
               ariaLabel="Modelo"
               value={datos.modelo}
@@ -132,14 +175,18 @@ export default function SelectorVehiculo({
               }
               searchPlaceholder="Buscar modelo..."
               invalid={Boolean(errors.modelo)}
+              describedBy={errors.modelo ? errorDescribedBy : undefined}
               onChange={(val) => {
-                onChange({
-                  ...datos,
-                  modelo: val,
-                  otroModelo: val === 'OTRO' ? datos.otroModelo : ''
-                });
+                onChange(
+                  {
+                    ...datos,
+                    modelo: val,
+                    otroModelo: val === 'OTRO' ? datos.otroModelo : ''
+                  },
+                  ['modelo', 'otroModelo']
+                );
                 if (val === 'OTRO') {
-                  setTimeout(() => otroModeloInputRef.current?.focus(), 60);
+                  scheduleFocus(resolvedOtroModeloRef);
                 }
               }}
             />
@@ -147,14 +194,17 @@ export default function SelectorVehiculo({
             {datos.modelo === 'OTRO' && (
               <input
                 id={otroModeloId}
-                ref={otroModeloInputRef}
+                ref={resolvedOtroModeloRef}
                 type="text"
                 maxLength={LIMITES_FORMULARIO.modeloMaxLength}
                 aria-label="Escribir otro modelo"
                 aria-invalid={Boolean(errors.otroModelo) || undefined}
+                aria-describedby={errors.otroModelo ? errorDescribedBy : undefined}
                 placeholder={`Escribí qué modelo de ${datos.marca} tenés...`}
                 value={datos.otroModelo}
-                onChange={(e) => onChange({ ...datos, otroModelo: e.target.value })}
+                onChange={(e) =>
+                  onChange({ ...datos, otroModelo: e.target.value }, ['otroModelo'])
+                }
                 className={`${getFieldInputClass({
                   invalid: Boolean(errors.otroModelo),
                   accentFocus: true
@@ -164,6 +214,26 @@ export default function SelectorVehiculo({
           </div>
         )}
       </div>
+
+      {modeloSeleccionado && placeholderVersion && (
+        <div className="animate-field-in">
+          <label
+            htmlFor={versionId}
+            className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5 ml-1"
+          >
+            Versión <span className="font-medium normal-case text-slate-500">(opcional)</span>
+          </label>
+          <input
+            id={versionId}
+            type="text"
+            maxLength={LIMITES_FORMULARIO.versionMaxLength}
+            placeholder={placeholderVersion}
+            value={datos.version || ''}
+            onChange={(e) => onChange({ ...datos, version: e.target.value }, [])}
+            className={getFieldInputClass()}
+          />
+        </div>
+      )}
     </>
   );
 }
