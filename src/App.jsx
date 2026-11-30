@@ -1,7 +1,13 @@
 import { Component, useState, useRef, useEffect } from 'react';
-import { COBERTURAS_POR_RAMO } from './data/coberturas';
-import { MENSAJES_WHATSAPP, PRODUCTOR } from './config';
+import { MENSAJES_WHATSAPP } from './config';
 import { linkWhatsApp } from './utils/whatsapp';
+import {
+  DRAFT_SCHEMA_VERSION,
+  DRAFT_STORAGE_KEY,
+  getRamoFromSearchAndHash,
+  isPlainObject,
+  normalizeDraftFormData
+} from './utils/cotizador';
 import TopBar from './components/TopBar';
 import Header from './components/Header';
 import Hero from './components/Hero';
@@ -12,84 +18,9 @@ import Footer from './components/Footer';
 import BotonWhatsApp from './components/BotonWhatsApp';
 import ExternalLink from './components/ui/ExternalLink';
 
-const DRAFT_STORAGE_KEY = 'somosmas_cotizador_draft_v1';
-const DRAFT_SCHEMA_VERSION = 1;
-
-const VALID_USOS = new Set(['Particular', 'Comercial / Apps']);
-const VALID_CILINDRADAS = new Set(['Hasta 250cc', 'Más de 250cc']);
-const VALID_COBERTURAS = {
-  auto: new Set([
-    ...COBERTURAS_POR_RAMO.auto.map((c) => c.valor),
-    'Quiero asesoramiento'
-  ]),
-  moto: new Set([
-    ...COBERTURAS_POR_RAMO.moto.map((c) => c.valor),
-    'Quiero asesoramiento'
-  ])
-};
-
-function isPlainObject(value) {
-  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-}
-
-function asString(value, fallback = '') {
-  return typeof value === 'string' ? value : fallback;
-}
-
-function createDefaultRamoData() {
-  return {
-    marca: '',
-    otraMarca: '',
-    modelo: '',
-    otroModelo: '',
-    version: '',
-    anio: '',
-    otroAnio: '',
-    uso: 'Particular'
-  };
-}
-
-function createDefaultFormData() {
-  return {
-    auto: createDefaultRamoData(),
-    moto: createDefaultRamoData(),
-    gnc: false,
-    cilindrada: 'Hasta 250cc',
-    localidad: PRODUCTOR.localidadDefault,
-    otraLocalidad: '',
-    cobertura: {
-      auto: COBERTURAS_POR_RAMO.auto[0].valor,
-      moto: COBERTURAS_POR_RAMO.moto[0].valor
-    }
-  };
-}
-
-function normalizeRamoData(raw, fallback) {
-  if (!isPlainObject(raw)) return fallback;
-  const uso = asString(raw.uso, fallback.uso);
-  return {
-    marca: asString(raw.marca, fallback.marca),
-    otraMarca: asString(raw.otraMarca, fallback.otraMarca),
-    modelo: asString(raw.modelo, fallback.modelo),
-    otroModelo: asString(raw.otroModelo, fallback.otroModelo),
-    version: asString(raw.version, fallback.version),
-    anio: asString(raw.anio, fallback.anio),
-    otroAnio: asString(raw.otroAnio, fallback.otroAnio),
-    uso: VALID_USOS.has(uso) ? uso : fallback.uso
-  };
-}
-
 function getRamoFromUrl() {
   if (typeof window === 'undefined') return null;
-  const params = new URLSearchParams(window.location.search);
-  const queryRamo = (params.get('ramo') || '').toLowerCase();
-  if (queryRamo === 'moto' || queryRamo === 'motos') return 'moto';
-  if (queryRamo === 'auto' || queryRamo === 'autos') return 'auto';
-
-  const hash = window.location.hash.toLowerCase();
-  if (hash === '#moto' || hash === '#motos') return 'moto';
-  if (hash === '#auto' || hash === '#autos') return 'auto';
-  return null;
+  return getRamoFromSearchAndHash(window.location.search, window.location.hash);
 }
 
 function syncUrlWithRamo(nuevoRamo) {
@@ -142,34 +73,7 @@ function getInitialRamo() {
 }
 
 function getInitialFormData() {
-  const defaults = createDefaultFormData();
-  const draft = readDraftFromSession()?.formData;
-  if (!isPlainObject(draft)) return defaults;
-
-  const rawCobertura = isPlainObject(draft.cobertura) ? draft.cobertura : {};
-  const coberturaAuto = asString(rawCobertura.auto);
-  const coberturaMoto = asString(rawCobertura.moto);
-  const cilindrada = asString(draft.cilindrada);
-  const localidad = asString(draft.localidad).trim();
-
-  return {
-    auto: normalizeRamoData(draft.auto, defaults.auto),
-    moto: normalizeRamoData(draft.moto, defaults.moto),
-    gnc: typeof draft.gnc === 'boolean' ? draft.gnc : defaults.gnc,
-    cilindrada: VALID_CILINDRADAS.has(cilindrada)
-      ? cilindrada
-      : defaults.cilindrada,
-    localidad: localidad || defaults.localidad,
-    otraLocalidad: asString(draft.otraLocalidad, defaults.otraLocalidad),
-    cobertura: {
-      auto: VALID_COBERTURAS.auto.has(coberturaAuto)
-        ? coberturaAuto
-        : defaults.cobertura.auto,
-      moto: VALID_COBERTURAS.moto.has(coberturaMoto)
-        ? coberturaMoto
-        : defaults.cobertura.moto
-    }
-  };
+  return normalizeDraftFormData(readDraftFromSession()?.formData);
 }
 
 class ErrorBoundary extends Component {

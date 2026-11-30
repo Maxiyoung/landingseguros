@@ -11,7 +11,7 @@ function LogoCard({ comp, spanFullMobile }) {
         spanFullMobile ? 'col-span-2 sm:col-span-1' : ''
       }`}
     >
-      <div className="flex-1 flex items-center justify-center w-full">
+      <div className="flex-1 flex items-center justify-center w-full min-h-[52px]">
         {!imgError ? (
           <img
             src={comp.logo}
@@ -21,7 +21,9 @@ function LogoCard({ comp, spanFullMobile }) {
             loading="lazy"
             decoding="async"
             onError={() => setImgError(true)}
-            className="max-h-11 sm:max-h-12 max-w-[148px] w-auto h-auto object-contain rounded-lg transition-transform duration-300 group-hover:scale-[1.03]"
+            className={`${
+              comp.logoClass || 'max-h-10 sm:max-h-11 max-w-[156px] sm:max-w-[172px]'
+            } w-auto h-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]`}
           />
         ) : (
           <span className="font-serif-brand font-bold text-slate-800 text-base text-center">

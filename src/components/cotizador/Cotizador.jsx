@@ -33,6 +33,7 @@ import {
   copiarAlPortapapeles,
   linkWhatsApp
 } from '../../utils/whatsapp';
+import { esOtroAnioValido } from '../../utils/cotizador';
 
 const RAMO_OPTIONS = [
   { value: 'auto', label: 'Cotizar Auto', icon: Car },
@@ -72,17 +73,6 @@ const USO_OPTIONS = [
   { value: 'Particular', label: 'Particular' },
   { value: 'Comercial / Apps', label: 'Apps / Trabajo' }
 ];
-
-function esOtroAnioValido(valor) {
-  const anioStr = (valor || '').trim();
-  if (!anioStr) return false;
-  const anioNum = Number(anioStr);
-  return (
-    Number.isInteger(anioNum) &&
-    anioNum >= LIMITES_FORMULARIO.anioMinimo &&
-    anioNum < ANIO_MINIMO_LISTA
-  );
-}
 
 function prefersReducedMotion() {
   return (
