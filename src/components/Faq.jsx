@@ -115,10 +115,17 @@ export default function Faq() {
                   id={panelId}
                   role="region"
                   aria-labelledby={buttonId}
-                  hidden={!isOpen}
-                  className="px-5 pb-4 pt-0.5 text-sm text-slate-700 leading-relaxed"
+                  aria-hidden={!isOpen}
+                  inert={!isOpen}
+                  className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                    isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                  }`}
                 >
-                  <p>{item.respuesta}</p>
+                  <div className="overflow-hidden">
+                    <p className="px-5 pb-4 pt-0.5 text-sm text-slate-700 leading-relaxed">
+                      {item.respuesta}
+                    </p>
+                  </div>
                 </div>
               </div>
             );

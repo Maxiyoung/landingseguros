@@ -52,6 +52,7 @@ somosmas-seguros-dev/
 │   │   ├── companias.js             # Catálogo de 6 aseguradoras (incl. Triunfo Seguros), logos y dimensiones
 │   │   └── vehiculos.js             # Catálogo de marcas/modelos AR, años y localidades
 │   ├── utils/
+│   │   ├── cotizador.js             # Normalización de borrador, deep-link y validación de año
 │   │   └── whatsapp.js              # Sanitización de campos y armado de links wa.me
 │   ├── App.jsx                      # Estado compartido entre Hero, Cotizador y Planes
 │   ├── config.js                    # Teléfono WhatsApp, datos del productor y límites
@@ -78,13 +79,16 @@ npm install
 # 2. Levantar servidor de desarrollo (Vite HMR)
 npm run dev
 
-# 3. Verificar linter
+# 3. Ejecutar tests unitarios (Vitest)
+npm test
+
+# 4. Verificar linter
 npm run lint
 
-# 4. Generar build de producción en dist/
+# 5. Generar build de producción en dist/
 npm run build
 
-# 5. Previsualizar el build de producción localmente
+# 6. Previsualizar el build de producción localmente
 npm run preview
 ```
 
