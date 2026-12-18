@@ -95,7 +95,7 @@ E) COLORES FUNCIONALES (WHATSAPP Y ESTADOS):
   Sombra: 0 20px 50px rgba(15, 23, 42, 0.10)
 - Tarjetas de Planes (Coberturas):
   Border-radius: 24px (1.5rem)
-- Contenedores de Logos (6 aseguradoras, incluida Triunfo Seguros) y Preguntas Frecuentes (Faq):
+- Contenedores de Logos (9 aseguradoras) y Preguntas Frecuentes (Faq):
   Border-radius: 16px (1rem)
 - Campos del Formulario (Selects e Inputs):
   Border-radius: 12px (0.75rem)

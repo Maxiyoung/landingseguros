@@ -8,11 +8,24 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, '../../../public');
 
 describe('COMPANIAS', () => {
-  it('incluye exactamente las 6 aseguradoras esperadas (incluida Triunfo Seguros)', () => {
-    expect(COMPANIAS).toHaveLength(6);
+  it('incluye exactamente las 9 aseguradoras esperadas', () => {
+    const esperadas = [
+      'Galicia Seguros',
+      'Mercantil Andina',
+      'Provincia Seguros',
+      'Sancor Seguros',
+      'El Norte Seguros',
+      'Triunfo Seguros',
+      'Nación Seguros',
+      'Mapfre Seguros',
+      'Cooperación Seguros'
+    ];
+    expect(COMPANIAS).toHaveLength(9);
     const nombres = COMPANIAS.map((c) => c.nombre);
-    expect(nombres).toContain('Triunfo Seguros');
-    expect(new Set(nombres).size).toBe(6);
+    for (const esperada of esperadas) {
+      expect(nombres).toContain(esperada);
+    }
+    expect(new Set(nombres).size).toBe(9);
   });
 
   it('no contiene teléfonos de grúas ni propiedad grua (landing 100% leads)', () => {
@@ -39,8 +52,9 @@ describe('COMPANIAS', () => {
       } else if (diskPath.endsWith('.svg')) {
         const svgText = buf.toString('utf8');
         expect(svgText).toContain('<svg');
-        // Evita <style> inline bloqueable por CSP style-src 'self'
+        // Evita <style> inline o atributos style="" bloqueables por CSP style-src 'self'
         expect(svgText.toLowerCase()).not.toContain('<style');
+        expect(svgText).not.toMatch(/\sstyle\s*=/i);
       }
     }
   });

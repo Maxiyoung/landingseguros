@@ -46,5 +46,29 @@ export const COMPANIAS = [
     height: 127,
     logoClass: 'max-h-9 sm:max-h-10 max-w-[148px] sm:max-w-[168px]',
     tag: 'Respaldo federal desde 1967'
+  },
+  {
+    nombre: 'Nación Seguros',
+    logo: '/img/nacion.png',
+    width: 974,
+    height: 176,
+    logoClass: 'max-h-8 sm:max-h-9 max-w-[156px] sm:max-w-[182px]',
+    tag: 'Respaldo del Banco Nación'
+  },
+  {
+    nombre: 'Mapfre Seguros',
+    logo: '/img/mapfre.svg',
+    width: 1463,
+    height: 224,
+    logoClass: 'max-h-7 sm:max-h-8 max-w-[148px] sm:max-w-[172px]',
+    tag: 'Aseguradora global con presencia en Argentina'
+  },
+  {
+    nombre: 'Cooperación Seguros',
+    logo: '/img/cooperacion.svg',
+    width: 225,
+    height: 41,
+    logoClass: 'max-h-8 sm:max-h-9 max-w-[156px] sm:max-w-[182px]',
+    tag: 'Aseguradora mutual con historia centenaria'
   }
 ];
