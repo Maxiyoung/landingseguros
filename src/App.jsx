@@ -13,6 +13,7 @@ import Header from './components/Header';
 import Hero from './components/Hero';
 import LogosCompanias from './components/LogosCompanias';
 import Planes from './components/Planes';
+import InfoMotosCordoba from './components/InfoMotosCordoba';
 import Faq from './components/Faq';
 import Footer from './components/Footer';
 import BotonWhatsApp from './components/BotonWhatsApp';
@@ -65,9 +66,10 @@ function readDraftFromSession() {
   }
 }
 
-function getInitialRamo() {
+function getInitialRamo(pagina) {
   const urlRamo = getRamoFromUrl();
   if (urlRamo) return urlRamo;
+  if (pagina === 'moto') return 'moto';
   const draft = readDraftFromSession();
   return draft?.ramo === 'moto' ? 'moto' : 'auto';
 }
@@ -121,8 +123,8 @@ class ErrorBoundary extends Component {
   }
 }
 
-function AppContent() {
-  const [ramo, setRamo] = useState(getInitialRamo); // 'auto' | 'moto'
+function AppContent({ pagina = 'home' }) {
+  const [ramo, setRamo] = useState(() => getInitialRamo(pagina)); // 'auto' | 'moto'
   const [cotizadorHighlight, setCotizadorHighlight] = useState(false);
   const [formData, setFormData] = useState(getInitialFormData);
 
@@ -208,10 +210,11 @@ function AppContent() {
       </a>
 
       <TopBar />
-      <Header />
+      <Header pagina={pagina} />
 
       <main className="flex-grow">
         <Hero
+          pagina={pagina}
           ramo={ramo}
           onRamoChange={handleRamoChange}
           formData={formData}
@@ -221,23 +224,25 @@ function AppContent() {
         />
         <LogosCompanias />
         <Planes
+          pagina={pagina}
           ramo={ramo}
           onRamoChange={handleRamoChange}
           onSeleccionarPlan={handleSeleccionarPlan}
         />
-        <Faq />
+        {pagina === 'moto' && <InfoMotosCordoba />}
+        <Faq pagina={pagina} />
       </main>
 
-      <Footer />
+      <Footer pagina={pagina} />
       <BotonWhatsApp onIrAlCotizador={() => irAlCotizador(false)} />
     </div>
   );
 }
 
-export default function App() {
+export default function App({ pagina = 'home' }) {
   return (
     <ErrorBoundary>
-      <AppContent />
+      <AppContent pagina={pagina} />
     </ErrorBoundary>
   );
 }

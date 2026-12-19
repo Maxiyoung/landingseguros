@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { obtenerPreguntasFaq } from '../faq.js';
+import { obtenerPreguntasFaq, obtenerPreguntasFaqMoto } from '../faq.js';
+import { obtenerSeoMotos, URL_SEGURO_MOTOS } from '../seoMotos.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '../../..');
@@ -28,7 +29,7 @@ describe('SEO técnico y datos estructurados', () => {
     expect(descMatch[1].length).toBeLessThanOrEqual(160);
   });
 
-  it('declara JSON-LD válido con FAQPage sincronizado literalmente con la UI', () => {
+  it('declara JSON-LD válido con FAQPage sincronizado literalmente con la UI de inicio', () => {
     const match = indexHtml.match(
       /<script type="application\/ld\+json">([\s\S]*?)<\/script>/
     );
@@ -52,13 +53,42 @@ describe('SEO técnico y datos estructurados', () => {
     });
   });
 
-  it('mantiene robots.txt, sitemap.xml y site.webmanifest apuntando al dominio productivo', () => {
+  it('declara metadatos y JSON-LD óptimos para la landing /seguro-de-motos-cordoba', () => {
+    const seoMoto = obtenerSeoMotos();
+    expect(seoMoto.title.length).toBeLessThanOrEqual(65);
+    expect(seoMoto.description.length).toBeGreaterThanOrEqual(110);
+    expect(seoMoto.description.length).toBeLessThanOrEqual(160);
+    expect(JSON.stringify(seoMoto)).not.toMatch(/vercel\.app/i);
+
+    const tipos = seoMoto.jsonLd['@graph'].map((n) => n['@type']);
+    for (const esperado of [
+      'InsuranceAgency',
+      'Service',
+      'BreadcrumbList',
+      'WebPage',
+      'FAQPage'
+    ]) {
+      expect(tipos).toContain(esperado);
+    }
+
+    const faqNode = seoMoto.jsonLd['@graph'].find((n) => n['@type'] === 'FAQPage');
+    const uiFaqsMoto = obtenerPreguntasFaqMoto();
+    expect(faqNode.mainEntity).toHaveLength(uiFaqsMoto.length);
+
+    uiFaqsMoto.forEach((item, idx) => {
+      expect(faqNode.mainEntity[idx].name).toBe(item.pregunta);
+      expect(faqNode.mainEntity[idx].acceptedAnswer.text).toBe(item.respuesta);
+    });
+  });
+
+  it('mantiene robots.txt, sitemap.xml (home + motos) y site.webmanifest apuntando al dominio productivo', () => {
     const robots = fs.readFileSync(path.join(ROOT_DIR, 'public/robots.txt'), 'utf8');
     expect(robots).toContain(`Sitemap: ${CANONICAL_URL}sitemap.xml`);
     expect(robots).not.toMatch(/vercel\.app/i);
 
     const sitemap = fs.readFileSync(path.join(ROOT_DIR, 'public/sitemap.xml'), 'utf8');
     expect(sitemap).toContain(`<loc>${CANONICAL_URL}</loc>`);
+    expect(sitemap).toContain(`<loc>${URL_SEGURO_MOTOS}</loc>`);
     expect(sitemap).not.toMatch(/vercel\.app/i);
 
     const manifestRaw = fs.readFileSync(
@@ -70,10 +100,13 @@ describe('SEO técnico y datos estructurados', () => {
     expect(manifest.icons.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('redirige 308 desde somosmasseguross.vercel.app hacia www.somosmasseguros.com.ar en vercel.json', () => {
+  it('configura cleanUrls, trailingSlash: false y redirección 308 desde vercel.app en vercel.json', () => {
     const vercelConfig = JSON.parse(
       fs.readFileSync(path.join(ROOT_DIR, 'vercel.json'), 'utf8')
     );
+    expect(vercelConfig.cleanUrls).toBe(true);
+    expect(vercelConfig.trailingSlash).toBe(false);
+
     const redir = vercelConfig.redirects?.find((r) =>
       r.has?.some((h) => h.type === 'host' && h.value === 'somosmasseguross.vercel.app')
     );

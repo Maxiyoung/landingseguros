@@ -1,4 +1,4 @@
-export default function BrandLogo({ size = 'normal', darkBg = false }) {
+export default function BrandLogo({ size = 'normal', darkBg = false, href = '#top' }) {
   const isLarge = size === 'large';
   const mainColor = darkBg ? 'text-white' : 'text-[#141414]';
   const accentColor = darkBg
@@ -8,7 +8,7 @@ export default function BrandLogo({ size = 'normal', darkBg = false }) {
 
   return (
     <a
-      href="#top"
+      href={href}
       aria-label="SOMOSMAS Seguros — Ir al inicio"
       className="inline-flex flex-col select-none group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#21699B] rounded-md"
     >

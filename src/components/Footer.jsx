@@ -3,7 +3,7 @@ import BrandLogo from './BrandLogo';
 import ExternalLink from './ui/ExternalLink';
 import { PRODUCTOR, SSN_INFO } from '../config';
 
-export default function Footer() {
+export default function Footer({ pagina = 'home' }) {
   return (
     <footer className="bg-[#0F172A] text-slate-300 relative overflow-hidden border-t border-slate-800/90 text-xs">
       <div
@@ -13,7 +13,7 @@ export default function Footer() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-11 sm:pt-12 pb-24 sm:pb-20 space-y-7">
         <div className="flex flex-col sm:flex-row justify-between items-center sm:items-start gap-7">
           <div className="flex flex-col items-center sm:items-start gap-2.5 max-w-md">
-            <BrandLogo darkBg={true} />
+            <BrandLogo darkBg={true} href={pagina === 'moto' ? '/' : '#top'} />
             <p className="mt-1.5 text-slate-200 font-semibold text-sm text-center sm:text-left">
               {PRODUCTOR.nombreCompleto} — {PRODUCTOR.cargo}
             </p>
@@ -67,6 +67,19 @@ export default function Footer() {
           <p>
             <strong className="text-slate-200 font-semibold">Privacidad y uso de datos:</strong>{' '}
             Este sitio no utiliza cookies de seguimiento ni almacena tus datos en servidores propios. Solo conserva un borrador temporal en el almacenamiento de sesión de tu navegador mientras la pestaña está abierta para no perder lo que escribiste. La información de tu consulta se envía únicamente cuando tocás el botón de WhatsApp y se usa exclusivamente para cotizar y asesorarte (Ley N° 25.326).
+          </p>
+          <p className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2.5 gap-y-1 pt-1">
+            <strong className="text-slate-200 font-semibold">Secciones:</strong>
+            <a href="/" className="text-[#7DB8DC] hover:text-white transition-colors">
+              Seguro de Auto y Moto en Córdoba
+            </a>
+            <span aria-hidden="true" className="text-slate-600">·</span>
+            <a
+              href="/seguro-de-motos-cordoba"
+              className="text-[#7DB8DC] hover:text-white transition-colors"
+            >
+              Seguro de Motos Barato en Córdoba
+            </a>
           </p>
         </div>
       </div>
