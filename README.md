@@ -2,7 +2,7 @@
 
 Landing page de **SOMOSMAS Seguros** (Productor Asesor de Seguros **Victor Marcelo Young**, Matrícula SSN 68835) enfocada en cotización rápida de seguros de **autos y motos** en Córdoba con atención directa por WhatsApp.
 
-Sitio publicado: <https://somosmasseguross.vercel.app/>
+Sitio publicado: <https://www.somosmasseguros.com.ar/>
 
 ---
 
