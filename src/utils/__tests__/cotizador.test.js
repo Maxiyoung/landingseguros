@@ -3,7 +3,8 @@ import {
   createDefaultFormData,
   esOtroAnioValido,
   getRamoFromSearchAndHash,
-  normalizeDraftFormData
+  normalizeDraftFormData,
+  validarCotizacion
 } from '../cotizador.js';
 import { COBERTURAS_POR_RAMO } from '../../data/coberturas.js';
 import { PRODUCTOR } from '../../config.js';
@@ -118,5 +119,70 @@ describe('normalizeDraftFormData', () => {
     };
 
     expect(normalizeDraftFormData(valido)).toEqual(valido);
+  });
+});
+
+describe('validarCotizacion', () => {
+  it('marca marca y año como requeridos en el formulario Auto vacío (localidad viene precargada)', () => {
+    const errors = validarCotizacion('auto', createDefaultFormData());
+    expect(errors).toEqual({ marca: true, anio: true });
+    expect(errors).not.toHaveProperty('localidad');
+  });
+
+  it('rechaza valores compuestos solo por emojis o símbolos Markdown en campos libres', () => {
+    const data = createDefaultFormData();
+    data.auto = {
+      ...data.auto,
+      marca: 'OTRA',
+      otraMarca: '🚗🔥',
+      otroModelo: '***',
+      anio: '2024'
+    };
+    data.localidad = 'OTRA';
+    data.otraLocalidad = '📍 ___';
+
+    expect(validarCotizacion('auto', data)).toEqual({
+      otraMarca: true,
+      modelo: true,
+      otraLocalidad: true
+    });
+  });
+
+  it('valida rango de otroAnio correctamente', () => {
+    const data = createDefaultFormData();
+    data.auto = {
+      ...data.auto,
+      marca: 'Fiat',
+      modelo: 'Cronos',
+      anio: 'OTRO',
+      otroAnio: '1940'
+    };
+    expect(validarCotizacion('auto', data)).toEqual({ otroAnio: true });
+
+    data.auto.otroAnio = '1992';
+    expect(validarCotizacion('auto', data)).toEqual({});
+  });
+
+  it('acepta un formulario Auto de catálogo y un formulario Moto OTRA/OTRO válidos', () => {
+    const autoData = createDefaultFormData();
+    autoData.auto = {
+      ...autoData.auto,
+      marca: 'Toyota',
+      modelo: 'Corolla',
+      anio: '2024'
+    };
+    expect(validarCotizacion('auto', autoData)).toEqual({});
+
+    const motoData = createDefaultFormData();
+    motoData.moto = {
+      ...motoData.moto,
+      marca: 'OTRA',
+      otraMarca: 'Triumph',
+      otroModelo: 'Speed 400',
+      anio: '2025'
+    };
+    motoData.localidad = 'OTRA';
+    motoData.otraLocalidad = 'Alta Gracia';
+    expect(validarCotizacion('moto', motoData)).toEqual({});
   });
 });

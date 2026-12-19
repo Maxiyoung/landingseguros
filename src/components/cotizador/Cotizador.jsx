@@ -31,9 +31,10 @@ import {
   abrirWhatsAppEnNuevaPestana,
   armarMensajeCotizacion,
   copiarAlPortapapeles,
-  linkWhatsApp
+  linkWhatsApp,
+  sanitizarCampoTexto
 } from '../../utils/whatsapp';
-import { esOtroAnioValido } from '../../utils/cotizador';
+import { esOtroAnioValido, validarCotizacion } from '../../utils/cotizador';
 
 const RAMO_OPTIONS = [
   { value: 'auto', label: 'Cotizar Auto', icon: Car },
@@ -99,9 +100,17 @@ export default function Cotizador({
   highlighted = false
 }) {
   const idPrefix = useId();
-  const [errors, setErrors] = useState({});
+  const [errorsState, setErrorsState] = useState(() => ({ ramo, fields: {} }));
+  const errors = errorsState.ramo === ramo ? errorsState.fields : {};
   const [envioReciente, setEnvioReciente] = useState(null);
   const [estadoCopia, setEstadoCopia] = useState('idle'); // 'idle' | 'ok' | 'error'
+
+  const mensajeActual = useMemo(
+    () => armarMensajeCotizacion(ramo, formData),
+    [ramo, formData]
+  );
+  const envioActivo =
+    envioReciente && envioReciente.mensaje === mensajeActual ? envioReciente : null;
 
   const otraMarcaInputRef = useRef(null);
   const modeloSelectRef = useRef(null);
@@ -122,12 +131,12 @@ export default function Cotizador({
   }, []);
 
   useEffect(() => {
-    if (!envioReciente) return;
+    if (!envioActivo) return;
     envioBannerRef.current?.scrollIntoView({
       behavior: prefersReducedMotion() ? 'auto' : 'smooth',
       block: 'nearest'
     });
-  }, [envioReciente]);
+  }, [envioActivo]);
 
   const scheduleFocusExtra = (ref) => {
     if (focusExtraTimerRef.current) clearTimeout(focusExtraTimerRef.current);
@@ -178,16 +187,19 @@ export default function Cotizador({
   const anioSeleccionado = datosRamo.anio ?? '';
   const otroAnioValor = datosRamo.otroAnio ?? '';
   const usoSeleccionado = datosRamo.uso || 'Particular';
-  const versionVal = (datosRamo.version || '').trim();
+  const versionVal = sanitizarCampoTexto(
+    datosRamo.version,
+    LIMITES_FORMULARIO.versionMaxLength
+  );
 
   const marcaVal =
     datosRamo.marca === 'OTRA'
-      ? (datosRamo.otraMarca || '').trim()
-      : (datosRamo.marca || '').trim();
+      ? sanitizarCampoTexto(datosRamo.otraMarca, LIMITES_FORMULARIO.marcaMaxLength)
+      : sanitizarCampoTexto(datosRamo.marca, LIMITES_FORMULARIO.marcaMaxLength);
   const modeloVal =
     datosRamo.marca === 'OTRA' || datosRamo.modelo === 'OTRO'
-      ? (datosRamo.otroModelo || '').trim()
-      : (datosRamo.modelo || '').trim();
+      ? sanitizarCampoTexto(datosRamo.otroModelo, LIMITES_FORMULARIO.modeloMaxLength)
+      : sanitizarCampoTexto(datosRamo.modelo, LIMITES_FORMULARIO.modeloMaxLength);
   const anioVal =
     anioSeleccionado === 'OTRO'
       ? esOtroAnioValido(otroAnioValor)
@@ -196,8 +208,8 @@ export default function Cotizador({
       : anioSeleccionado;
   const localidadVal =
     formData.localidad === 'OTRA'
-      ? (formData.otraLocalidad || '').trim()
-      : (formData.localidad || '').trim();
+      ? sanitizarCampoTexto(formData.otraLocalidad, LIMITES_FORMULARIO.localidadMaxLength)
+      : sanitizarCampoTexto(formData.localidad, LIMITES_FORMULARIO.localidadMaxLength);
 
   const pasoVehiculoListo = Boolean(marcaVal && modeloVal);
   const pasoAnioYZonaListo = Boolean(anioVal && localidadVal);
@@ -205,52 +217,35 @@ export default function Cotizador({
   const isFormReady = pasoVehiculoListo && pasoAnioYZonaListo;
 
   const clearError = (key) => {
-    setErrors((prev) => (prev[key] ? { ...prev, [key]: false } : prev));
+    setErrorsState((prev) => {
+      if (prev.ramo !== ramo || !prev.fields[key]) return prev;
+      return { ramo, fields: { ...prev.fields, [key]: false } };
+    });
   };
 
   const clearErrors = (keys) => {
     if (!keys || keys.length === 0) return;
-    setErrors((prev) => {
+    setErrorsState((prev) => {
+      if (prev.ramo !== ramo) return prev;
       let changed = false;
-      const next = { ...prev };
+      const next = { ...prev.fields };
       for (const k of keys) {
         if (next[k]) {
           next[k] = false;
           changed = true;
         }
       }
-      return changed ? next : prev;
+      return changed ? { ramo, fields: next } : prev;
     });
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    const nextErrors = {};
-    if (!datosRamo.marca) nextErrors.marca = true;
-    if (datosRamo.marca === 'OTRA' && !(datosRamo.otraMarca || '').trim()) {
-      nextErrors.otraMarca = true;
-    }
-    if (datosRamo.marca === 'OTRA' && !(datosRamo.otroModelo || '').trim()) {
-      nextErrors.modelo = true;
-    }
-    if (datosRamo.marca && datosRamo.marca !== 'OTRA' && !datosRamo.modelo) {
-      nextErrors.modelo = true;
-    }
-    if (datosRamo.modelo === 'OTRO' && !(datosRamo.otroModelo || '').trim()) {
-      nextErrors.otroModelo = true;
-    }
-    if (!anioSeleccionado) nextErrors.anio = true;
-    if (anioSeleccionado === 'OTRO' && !esOtroAnioValido(otroAnioValor)) {
-      nextErrors.otroAnio = true;
-    }
-    if (!formData.localidad) nextErrors.localidad = true;
-    if (formData.localidad === 'OTRA' && !(formData.otraLocalidad || '').trim()) {
-      nextErrors.otraLocalidad = true;
-    }
+    const nextErrors = validarCotizacion(ramo, formData);
 
     if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
+      setErrorsState({ ramo, fields: nextErrors });
       if (nextErrors.marca) {
         focusFieldWithScroll(marcaSelectRef.current);
       } else if (nextErrors.otraMarca) {
@@ -271,16 +266,15 @@ export default function Cotizador({
       return;
     }
 
-    setErrors({});
-    const mensaje = armarMensajeCotizacion(ramo, formData);
-    setEnvioReciente({ mensaje, url: linkWhatsApp(mensaje) });
+    setErrorsState({ ramo, fields: {} });
+    setEnvioReciente({ mensaje: mensajeActual, url: linkWhatsApp(mensajeActual) });
     setEstadoCopia('idle');
-    abrirWhatsAppEnNuevaPestana(mensaje);
+    abrirWhatsAppEnNuevaPestana(mensajeActual);
   };
 
   const handleCopiarResumen = async () => {
-    if (!envioReciente?.mensaje) return;
-    const copiadoOk = await copiarAlPortapapeles(envioReciente.mensaje);
+    if (!envioActivo?.mensaje) return;
+    const copiadoOk = await copiarAlPortapapeles(envioActivo.mensaje);
     setEstadoCopia(copiadoOk ? 'ok' : 'error');
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     copyTimerRef.current = setTimeout(() => setEstadoCopia('idle'), 3000);
@@ -325,7 +319,7 @@ export default function Cotizador({
             options={RAMO_OPTIONS}
             value={ramo}
             onChange={(nuevoRamo) => {
-              setErrors({});
+              setErrorsState({ ramo: nuevoRamo, fields: {} });
               setEnvioReciente(null);
               setEstadoCopia('idle');
               onRamoChange(nuevoRamo);
@@ -715,7 +709,7 @@ export default function Cotizador({
               </span>
             </button>
 
-            {envioReciente && (
+            {envioActivo && (
               <div
                 ref={envioBannerRef}
                 role="status"
@@ -734,7 +728,7 @@ export default function Cotizador({
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <ExternalLink
-                    href={envioReciente.url}
+                    href={envioActivo.url}
                     className="inline-flex items-center gap-1.5 bg-[#0F172A] hover:bg-[#21699B] text-white font-semibold px-3.5 py-2 rounded-lg transition-colors"
                   >
                     <span>Abrir WhatsApp</span>
