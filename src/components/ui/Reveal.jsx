@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 const DELAY_CLASSES = {
   0: '',
@@ -11,19 +11,20 @@ const DELAY_CLASSES = {
 
 export default function Reveal({ children, delay = 0, className = '' }) {
   const ref = useRef(null);
-  const [visible, setVisible] = useState(
-    () => typeof window === 'undefined' || !('IntersectionObserver' in window)
-  );
 
   useEffect(() => {
-    if (visible) return;
     const el = ref.current;
     if (!el) return;
+    if (!('IntersectionObserver' in window)) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (el.getBoundingClientRect().top <= window.innerHeight) return;
+
+    el.classList.remove('reveal-visible');
 
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
+          el.classList.add('reveal-visible');
           observer.disconnect();
         }
       },
@@ -31,15 +32,18 @@ export default function Reveal({ children, delay = 0, className = '' }) {
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
-  }, [visible]);
+    return () => {
+      observer.disconnect();
+      el.classList.add('reveal-visible');
+    };
+  }, []);
 
   const delayClass = DELAY_CLASSES[delay] ?? '';
 
   return (
     <div
       ref={ref}
-      className={`reveal ${visible ? 'reveal-visible' : ''} ${delayClass} ${className}`.trim()}
+      className={`reveal reveal-visible ${delayClass} ${className}`.trim()}
     >
       {children}
     </div>
