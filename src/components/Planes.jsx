@@ -210,7 +210,7 @@ function PlanCard({ plan, ramo, onSeleccionarPlan }) {
   );
 }
 
-export default function Planes({ ramo, onRamoChange, onSeleccionarPlan }) {
+export default function Planes({ pagina = 'home', ramo, onRamoChange, onSeleccionarPlan }) {
   const idPrefix = useId();
   const panelId = `${idPrefix}-panel`;
   const planesOrdenados = [...COBERTURAS_POR_RAMO[ramo]].sort(
@@ -265,6 +265,24 @@ export default function Planes({ ramo, onRamoChange, onSeleccionarPlan }) {
         <p className="mt-6 text-[11px] text-slate-600 text-center leading-relaxed max-w-2xl mx-auto">
           Las coberturas, alcances de asistencia, topes/franquicias y emisión están sujetos a la antigüedad y uso del vehículo, inspección previa y condiciones generales y particulares de la aseguradora emitente.
         </p>
+
+        <div className="mt-4 text-center">
+          {pagina === 'moto' ? (
+            <a
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#21699B] hover:underline py-1"
+            >
+              ¿También querés cotizar un auto en Córdoba? Ir a seguros de autos →
+            </a>
+          ) : (
+            <a
+              href="/seguro-de-motos-cordoba"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#21699B] hover:underline py-1"
+            >
+              ¿Buscás seguro de motos barato en Córdoba? Ver guía y cotizador de motos →
+            </a>
+          )}
+        </div>
       </Reveal>
     </section>
   );

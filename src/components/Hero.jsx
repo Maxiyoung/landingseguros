@@ -12,6 +12,7 @@ const BENEFICIOS = [
 ];
 
 export default function Hero({
+  pagina = 'home',
   ramo,
   onRamoChange,
   formData,
@@ -19,6 +20,7 @@ export default function Hero({
   marcaSelectRef,
   cotizadorHighlight
 }) {
+  const esLandingMoto = pagina === 'moto' && ramo === 'moto';
   return (
     <section className="relative z-20 overflow-x-clip">
       <div
@@ -40,11 +42,17 @@ export default function Hero({
           <div className="order-1 lg:col-span-6 lg:pt-2 space-y-3.5 sm:space-y-4">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-sm border border-stone-300/80 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] text-[#1E567C] text-[11px] sm:text-xs font-bold tracking-wide uppercase">
               <span className="w-1.5 h-1.5 rounded-full bg-[#6DA6C9]" aria-hidden="true" />
-              <span>Seguros de Autos y Motos · {PRODUCTOR.zona}</span>
+              <span>
+                {esLandingMoto
+                  ? `Seguros de Motos Económicos · ${PRODUCTOR.zona}`
+                  : `Seguros de Autos y Motos · ${PRODUCTOR.zona}`}
+              </span>
             </div>
 
             <h1 className="text-[30px] sm:text-4xl lg:text-[46px] font-serif-brand font-bold text-[#0F172A] leading-[1.1] tracking-tight">
-              {ramo === 'auto'
+              {esLandingMoto
+                ? 'Seguro de motos barato en Córdoba, '
+                : ramo === 'auto'
                 ? 'Cotizá el seguro de tu auto '
                 : 'Cotizá el seguro de tu moto '}
               <span className="relative inline-block italic font-semibold text-[#21699B] whitespace-nowrap">
@@ -64,15 +72,30 @@ export default function Hero({
                   />
                 </svg>
               </span>{' '}
-              entre {COMPANIAS.length} compañías.
+              {esLandingMoto
+                ? `comparando ${COMPANIAS.length} compañías.`
+                : `entre ${COMPANIAS.length} compañías.`}
             </h1>
 
             <p className="text-sm sm:text-[17px] text-slate-700 leading-relaxed max-w-md pt-0.5">
-              Comparamos entre{' '}
-              <strong className="text-[#0F172A] font-semibold">
-                {COMPANIAS.length} aseguradoras líderes
-              </strong>{' '}
-              y te enviamos las mejores opciones por WhatsApp, con atención directa de tu productor en {PRODUCTOR.zona}.
+              {esLandingMoto ? (
+                <>
+                  Buscamos el seguro más económico y conveniente para tu moto en {PRODUCTOR.zona} —
+                  desde Responsabilidad Civil para 110cc hasta Robo e Incendio Total — comparando{' '}
+                  <strong className="text-[#0F172A] font-semibold">
+                    {COMPANIAS.length} aseguradoras líderes
+                  </strong>{' '}
+                  por WhatsApp.
+                </>
+              ) : (
+                <>
+                  Comparamos entre{' '}
+                  <strong className="text-[#0F172A] font-semibold">
+                    {COMPANIAS.length} aseguradoras líderes
+                  </strong>{' '}
+                  y te enviamos las mejores opciones por WhatsApp, con atención directa de tu productor en {PRODUCTOR.zona}.
+                </>
+              )}
             </p>
           </div>
 

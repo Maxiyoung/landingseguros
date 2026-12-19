@@ -12,7 +12,7 @@ const NAV_LINKS = [
   { href: '#preguntas', label: 'Preguntas' }
 ];
 
-export default function Header() {
+export default function Header({ pagina = 'home' }) {
   const [scrolled, setScrolled] = useState(false);
   const sentinelRef = useRef(null);
 
@@ -44,7 +44,7 @@ export default function Header() {
         }`}
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex justify-between items-center gap-3">
-          <BrandLogo />
+          <BrandLogo href={pagina === 'moto' ? '/' : '#top'} />
 
           <nav aria-label="Navegación principal" className="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-700">
             {NAV_LINKS.map((item) => (

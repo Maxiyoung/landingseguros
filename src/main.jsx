@@ -4,10 +4,13 @@ import './index.css';
 import App from './App.jsx';
 import { DRAFT_STORAGE_KEY, getRamoFromSearchAndHash } from './utils/cotizador';
 
+const pagina = /^\/seguro-de-motos-cordoba\/?$/i.test(window.location.pathname)
+  ? 'moto'
+  : 'home';
 const rootEl = document.getElementById('root');
 const appTree = (
   <StrictMode>
-    <App />
+    <App pagina={pagina} />
   </StrictMode>
 );
 
@@ -19,10 +22,10 @@ function detectSavedDraft() {
   }
 }
 
-const isDefaultAutoRoute =
-  getRamoFromSearchAndHash(window.location.search, window.location.hash) !== 'moto';
+const urlRamo = getRamoFromSearchAndHash(window.location.search, window.location.hash);
+const matchesServerRamo = pagina === 'moto' ? urlRamo !== 'auto' : urlRamo !== 'moto';
 
-if (rootEl.hasChildNodes() && isDefaultAutoRoute && !detectSavedDraft()) {
+if (rootEl.hasChildNodes() && matchesServerRamo && !detectSavedDraft()) {
   hydrateRoot(rootEl, appTree);
 } else {
   createRoot(rootEl).render(appTree);

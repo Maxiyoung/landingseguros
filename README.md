@@ -47,6 +47,7 @@ somosmas-seguros-dev/
 │   │   ├── Footer.jsx               # Datos SSN, zonas de Córdoba y aviso de privacidad
 │   │   ├── Header.jsx               # Barra de navegación sticky
 │   │   ├── Hero.jsx                 # Encabezado principal + cotizador protagonista
+│   │   ├── InfoMotosCordoba.jsx     # Guía SEO dedicada para /seguro-de-motos-cordoba
 │   │   ├── LogosCompanias.jsx       # Grilla 3x3 de 9 aseguradoras líderes
 │   │   ├── Planes.jsx               # Tarjetas comparativas de coberturas Auto/Moto
 │   │   └── TopBar.jsx               # Barra superior con matrícula SSN y acceso rápido
@@ -54,6 +55,7 @@ somosmas-seguros-dev/
 │   │   ├── coberturas.js            # Planes y beneficios por ramo (auto/moto)
 │   │   ├── companias.js             # Catálogo de 9 aseguradoras, logos y dimensiones
 │   │   ├── faq.js                   # Fuente única de preguntas frecuentes (UI + FAQPage)
+│   │   ├── seoMotos.js              # Metadatos y Schema.org para /seguro-de-motos-cordoba
 │   │   └── vehiculos.js             # Catálogo de marcas/modelos AR, años y localidades
 │   ├── utils/
 │   │   ├── cotizador.js             # Normalización de borrador, deep-link y validación de año

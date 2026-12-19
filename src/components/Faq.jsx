@@ -2,16 +2,16 @@ import { useId, useState } from 'react';
 import { ChevronDown, MessageCircle, ArrowUpRight } from 'lucide-react';
 import Reveal from './ui/Reveal';
 import ExternalLink from './ui/ExternalLink';
-import { obtenerPreguntasFaq } from '../data/faq';
+import { obtenerPreguntasFaq, obtenerPreguntasFaqMoto } from '../data/faq';
 import { MENSAJES_WHATSAPP } from '../config';
 import { linkWhatsApp } from '../utils/whatsapp';
 
-export default function Faq() {
+export default function Faq({ pagina = 'home' }) {
   const idPrefix = useId();
   const headingId = `${idPrefix}-heading`;
   const [openIndex, setOpenIndex] = useState(0);
 
-  const preguntas = obtenerPreguntasFaq();
+  const preguntas = pagina === 'moto' ? obtenerPreguntasFaqMoto() : obtenerPreguntasFaq();
 
   return (
     <section
@@ -32,7 +32,9 @@ export default function Faq() {
             Resolvé tus dudas antes de cotizar
           </h2>
           <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-            Todo lo que necesitás saber para asegurar tu auto o moto en Córdoba, explicado simple y sin letra chica.
+            {pagina === 'moto'
+              ? 'Todo lo que necesitás saber para conseguir un seguro de moto barato y confiable en Córdoba.'
+              : 'Todo lo que necesitás saber para asegurar tu auto o moto en Córdoba, explicado simple y sin letra chica.'}
           </p>
         </div>
 
