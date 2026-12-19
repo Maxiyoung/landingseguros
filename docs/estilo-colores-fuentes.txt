@@ -1,6 +1,6 @@
 ================================================================================
 GUIA DE ESTILO, COLORES Y TIPOGRAFIAS - SOMOSMAS SEGUROS
-Web: https://somosmasseguross.vercel.app/
+Web: https://www.somosmasseguros.com.ar/
 ================================================================================
 
 1. CONCEPTO Y ESTILO VISUAL
