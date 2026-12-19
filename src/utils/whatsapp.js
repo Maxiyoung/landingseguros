@@ -2,15 +2,18 @@ import { LIMITES_FORMULARIO, WHATSAPP_NUMBER } from '../config.js';
 import { CP_POR_LOCALIDAD } from '../data/vehiculos.js';
 
 /**
- * Limpia un texto ingresado por el usuario para evitar saltos de línea,
- * caracteres de control (C0/C1), controles bidireccionales o símbolos de formato
- * que alteren el mensaje de WhatsApp.
+ * Limpia un texto ingresado por el usuario para normalizar acentos (NFC),
+ * evitar saltos de línea, caracteres de control (C0/C1), controles bidireccionales,
+ * emojis/pictogramas o símbolos de formato que alteren el mensaje de WhatsApp.
  */
 export function sanitizarCampoTexto(valor, maxLength = 60) {
   if (typeof valor !== 'string') return '';
-  // eslint-disable-next-line no-control-regex
-  const sinControl = valor.replace(/[\u0000-\u001F\u007F-\u009F\u2028\u2029\u202A-\u202E\u2066-\u2069]/g, ' ');
+  const sinControl = valor
+    .normalize('NFC')
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001F\u007F-\u009F\u2028\u2029\u202A-\u202E\u2066-\u2069]/g, ' ');
   return sinControl
+    .replace(/(?:\p{Extended_Pictographic}|\u200D|\uFE0E|\uFE0F)/gu, ' ')
     .replace(/[*_~`]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
@@ -53,7 +56,12 @@ export async function copiarAlPortapapeles(texto) {
 }
 
 export function linkWhatsApp(texto) {
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(texto)}`;
+  const telefono = String(WHATSAPP_NUMBER).replace(/\D/g, '');
+  const textoLimpio = typeof texto === 'string' ? texto.trim() : '';
+  if (!textoLimpio) {
+    return `https://api.whatsapp.com/send?phone=${telefono}`;
+  }
+  return `https://api.whatsapp.com/send?phone=${telefono}&text=${encodeURIComponent(textoLimpio)}`;
 }
 
 /**
@@ -62,6 +70,7 @@ export function linkWhatsApp(texto) {
  */
 export function abrirWhatsAppEnNuevaPestana(texto) {
   const url = linkWhatsApp(texto);
+  if (typeof document === 'undefined') return url;
   const enlace = document.createElement('a');
   enlace.href = url;
   enlace.target = '_blank';
@@ -69,15 +78,16 @@ export function abrirWhatsAppEnNuevaPestana(texto) {
   document.body.appendChild(enlace);
   enlace.click();
   enlace.remove();
+  return url;
 }
 
 export function armarMensajeCotizacion(ramo, formData) {
-  const esMoto = ramo === 'moto';
-  const iconoRamo = esMoto ? '🏍️' : '🚗';
+  const ramoSeguro = ramo === 'moto' ? 'moto' : 'auto';
+  const esMoto = ramoSeguro === 'moto';
   const nombreRamo = esMoto ? 'moto' : 'auto';
   const datosVehiculo =
-    formData && typeof formData[ramo] === 'object' && formData[ramo]
-      ? formData[ramo]
+    formData && typeof formData[ramoSeguro] === 'object' && formData[ramoSeguro]
+      ? formData[ramoSeguro]
       : {};
 
   const marcaFinal =
@@ -116,7 +126,7 @@ export function armarMensajeCotizacion(ramo, formData) {
     : localidadBase;
   const coberturaRaw =
     typeof formData?.cobertura === 'object' && formData.cobertura !== null
-      ? formData.cobertura[ramo]
+      ? formData.cobertura[ramoSeguro]
       : formData?.cobertura;
   const coberturaFinal = sanitizarCampoTexto(coberturaRaw, 80) || 'A confirmar';
   const usoFinal =
@@ -125,17 +135,17 @@ export function armarMensajeCotizacion(ramo, formData) {
     formData?.cilindrada === 'Más de 250cc' ? 'Más de 250cc' : 'Hasta 250cc';
 
   const detalleExtra = esMoto
-    ? `⚙️ *Cilindrada:* ${cilindradaFinal}\n`
-    : `⛽ *¿Tiene GNC?:* ${formData?.gnc ? 'Sí (con GNC)' : 'No'}\n`;
+    ? `- *Cilindrada:* ${cilindradaFinal}\n`
+    : `- *GNC:* ${formData?.gnc ? 'Sí (con GNC)' : 'No'}\n`;
 
   return (
-    `¡Hola! Estuve viendo la web de *SOMOSMAS Seguros* y quiero cotizar mi ${nombreRamo}:\n\n` +
-    `${iconoRamo} *${esMoto ? 'Moto' : 'Vehículo'}:* ${vehiculoTexto}\n` +
-    `📅 *Año:* ${anioFinal || 'A confirmar'}\n` +
+    `Hola, solicito cotización de seguro de ${nombreRamo} desde la web de *SOMOSMAS Seguros*:\n\n` +
+    `- *${esMoto ? 'Moto' : 'Vehículo'}:* ${vehiculoTexto}\n` +
+    `- *Año:* ${anioFinal || 'A confirmar'}\n` +
     detalleExtra +
-    `📋 *Uso:* ${usoFinal}\n` +
-    `📍 *Localidad:* ${localidadFinal}\n` +
-    `🛡️ *Cobertura:* ${coberturaFinal}\n\n` +
-    `¿Me podrás pasar opciones? ¡Gracias!`
+    `- *Uso:* ${usoFinal}\n` +
+    `- *Localidad:* ${localidadFinal}\n` +
+    `- *Cobertura:* ${coberturaFinal}\n\n` +
+    `Aguardo las opciones disponibles. Muchas gracias.`
   );
 }

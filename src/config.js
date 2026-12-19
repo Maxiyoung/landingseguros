@@ -20,10 +20,10 @@ export const SSN_INFO = {
 };
 
 export const MENSAJES_WHATSAPP = {
-  consultaGeneral: '¡Hola! Quiero hacer una consulta sobre seguros.',
-  contactoDirecto: '¡Hola! Quiero cotizar el seguro de mi vehículo.',
+  consultaGeneral: 'Hola, quiero realizar una consulta sobre seguros.',
+  contactoDirecto: 'Hola, quiero solicitar una cotización para mi vehículo.',
   revisarPoliza:
-    '¡Hola! Te mando foto de mi póliza actual para ver si podemos mejorar el precio o la cobertura.'
+    'Hola, quiero enviar mi póliza actual para revisar opciones de precio y cobertura.'
 };
 
 export const LIMITES_FORMULARIO = {

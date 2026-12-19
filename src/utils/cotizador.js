@@ -1,6 +1,7 @@
 import { COBERTURAS_POR_RAMO } from '../data/coberturas.js';
 import { ANIO_MINIMO_LISTA } from '../data/vehiculos.js';
 import { LIMITES_FORMULARIO, PRODUCTOR } from '../config.js';
+import { sanitizarCampoTexto } from './whatsapp.js';
 
 export const DRAFT_STORAGE_KEY = 'somosmas_cotizador_draft_v1';
 export const DRAFT_SCHEMA_VERSION = 1;
@@ -121,4 +122,59 @@ export function esOtroAnioValido(valor) {
     anioNum >= LIMITES_FORMULARIO.anioMinimo &&
     anioNum < ANIO_MINIMO_LISTA
   );
+}
+
+/**
+ * Valida los campos obligatorios de la cotización usando la misma sanitización
+ * que arma el mensaje de WhatsApp, para rechazar entradas compuestas solo por
+ * emojis o símbolos de formato (ej. "🚗🔥" o "***").
+ */
+export function validarCotizacion(ramo, formData) {
+  const ramoSeguro = ramo === 'moto' ? 'moto' : 'auto';
+  const datosRamo = isPlainObject(formData?.[ramoSeguro]) ? formData[ramoSeguro] : {};
+  const anioSeleccionado = datosRamo.anio ?? '';
+  const otroAnioValor = datosRamo.otroAnio ?? '';
+  const errors = {};
+
+  if (!datosRamo.marca) {
+    errors.marca = true;
+  }
+  if (
+    datosRamo.marca === 'OTRA' &&
+    !sanitizarCampoTexto(datosRamo.otraMarca, LIMITES_FORMULARIO.marcaMaxLength)
+  ) {
+    errors.otraMarca = true;
+  }
+  if (
+    datosRamo.marca === 'OTRA' &&
+    !sanitizarCampoTexto(datosRamo.otroModelo, LIMITES_FORMULARIO.modeloMaxLength)
+  ) {
+    errors.modelo = true;
+  }
+  if (datosRamo.marca && datosRamo.marca !== 'OTRA' && !datosRamo.modelo) {
+    errors.modelo = true;
+  }
+  if (
+    datosRamo.modelo === 'OTRO' &&
+    !sanitizarCampoTexto(datosRamo.otroModelo, LIMITES_FORMULARIO.modeloMaxLength)
+  ) {
+    errors.otroModelo = true;
+  }
+  if (!anioSeleccionado) {
+    errors.anio = true;
+  }
+  if (anioSeleccionado === 'OTRO' && !esOtroAnioValido(otroAnioValor)) {
+    errors.otroAnio = true;
+  }
+  if (!formData?.localidad) {
+    errors.localidad = true;
+  }
+  if (
+    formData?.localidad === 'OTRA' &&
+    !sanitizarCampoTexto(formData?.otraLocalidad, LIMITES_FORMULARIO.localidadMaxLength)
+  ) {
+    errors.otraLocalidad = true;
+  }
+
+  return errors;
 }

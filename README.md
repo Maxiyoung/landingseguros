@@ -53,7 +53,7 @@ somosmas-seguros-dev/
 │   │   └── vehiculos.js             # Catálogo de marcas/modelos AR, años y localidades
 │   ├── utils/
 │   │   ├── cotizador.js             # Normalización de borrador, deep-link y validación de año
-│   │   └── whatsapp.js              # Sanitización de campos y armado de links wa.me
+│   │   └── whatsapp.js              # Sanitización de campos y armado de links de WhatsApp (api.whatsapp.com)
 │   ├── App.jsx                      # Estado compartido entre Hero, Cotizador y Planes
 │   ├── config.js                    # Teléfono WhatsApp, datos del productor y límites
 │   ├── index.css                    # Estilos base, animaciones y reduced-motion
