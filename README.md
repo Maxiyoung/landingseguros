@@ -25,8 +25,11 @@ somosmas-seguros-dev/
 │   ├── img/                         # Logos de 9 aseguradoras y assets Open Graph
 │   ├── apple-touch-icon.png         # Icono iOS (180x180)
 │   ├── robots.txt
+│   ├── site.webmanifest             # Manifiesto web (iconos, lang es-AR y colores)
 │   ├── sitemap.xml
 │   └── sm-icon.svg                  # Favicon vectorial
+├── scripts/
+│   └── prerender.mjs                # Prerenderizado SSG en build hacia dist/index.html
 ├── src/
 │   ├── components/
 │   │   ├── cotizador/
@@ -50,14 +53,16 @@ somosmas-seguros-dev/
 │   ├── data/
 │   │   ├── coberturas.js            # Planes y beneficios por ramo (auto/moto)
 │   │   ├── companias.js             # Catálogo de 9 aseguradoras, logos y dimensiones
+│   │   ├── faq.js                   # Fuente única de preguntas frecuentes (UI + FAQPage)
 │   │   └── vehiculos.js             # Catálogo de marcas/modelos AR, años y localidades
 │   ├── utils/
 │   │   ├── cotizador.js             # Normalización de borrador, deep-link y validación de año
 │   │   └── whatsapp.js              # Sanitización de campos y armado de links de WhatsApp (api.whatsapp.com)
 │   ├── App.jsx                      # Estado compartido entre Hero, Cotizador y Planes
 │   ├── config.js                    # Teléfono WhatsApp, datos del productor y límites
+│   ├── entry-server.jsx             # Punto de entrada SSR para prerenderizado estático
 │   ├── index.css                    # Estilos base, animaciones y reduced-motion
-│   └── main.jsx                     # Punto de entrada y carga de fuentes locales
+│   └── main.jsx                     # Hidratación / montaje y carga de fuentes locales
 ├── .gitignore
 ├── eslint.config.js
 ├── index.html                       # Metadatos SEO, Open Graph y JSON-LD Schema.org

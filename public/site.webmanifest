@@ -1,0 +1,23 @@
+{
+  "name": "SOMOSMAS Seguros — Autos y Motos en Córdoba",
+  "short_name": "SOMOSMAS Seguros",
+  "description": "Productor Asesor de Seguros en Córdoba (SSN 68835). Cotizá tu auto o moto comparando 9 compañías líderes.",
+  "lang": "es-AR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F2EB",
+  "theme_color": "#0F172A",
+  "icons": [
+    {
+      "src": "/sm-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
